@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Niski Król: Pieśń Podziemi (Edycja PC)</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #060807;
+    color: #d8e2dc;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #pc-frame {
+    width: 100%;
+    height: 100%;
+    max-width: 1440px;
+    display: flex;
+    flex-direction: column;
+    background: #090c0a;
+    border: 2px solid #222b26;
+    position: relative;
+  }
+  /* Górny kamienny pasek PC */
+  #top-bar {
+    height: 44px;
+    background: linear-gradient(180deg, #252b28 0%, #161a18 100%);
+    border-bottom: 2px solid #3c4640;
+    box-shadow: inset 0 2px 0 #4f5c54, 0 3px 8px rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 15;
+    flex-shrink: 0;
+  }
+  .hud-stats {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .stat-pill {
+    background: #101412;
+    border: 1px solid #323c36;
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+  .stat-pill span { color: #84968c; font-size: 11px; margin-right: 4px; }
+  .stat-pill strong { color: #ecfdf5; }
+
+  .hud-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .stone-btn {
+    background: linear-gradient(180deg, #323b36 0%, #1c221f 100%);
+    border: 2px solid #526158;
+    box-shadow: inset 0 2px 0 #6c7f74, inset 0 -2px 0 #101412;
+    color: #e6f0ea;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    text-shadow: 1px 1px 0 #080a09;
+  }
+  .stone-btn:hover { border-color: #86efac; background: #27302b; }
+  .stone-btn:active { transform: translateY(1px); }
+  .stone-btn.active-tab {
+    border-color: #6ee7b7;
+    box-shadow: inset 0 0 8px rgba(110, 231, 183, 0.4);
+    color: #a7f3d0;
+  }
+
+  /* Panoramiczny Canvas 16:9 bez rozciągania */
+  #stage-wrap {
+    flex: 1;
+    width: 100%;
+    background: #040605;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    max-width: calc((100vh - 68px) * 1.7777);
+    max-height: calc(100vw * 0.5625);
+    object-fit: contain;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+    box-shadow: 0 0 40px rgba(0,0,0,0.95);
+  }
+
+  /* Pasek podpowiedzi sterowania PC na dole */
+  #controls-hint {
+    height: 24px;
+    background: #0c100e;
+    border-top: 1px solid #222b26;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    font-size: 11px;
+    color: #84968c;
+    flex-shrink: 0;
+  }
+  #controls-hint b { color: #a7f3d0; }
+
+  /* Nakładki okien (Menu, Kuźnia, Skille, Ekwipunek, Pauza) */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 8, 6, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    padding: 20px;
+  }
+  .modal-overlay.hidden { display: none; }
+  .stone-modal {
+    background: linear-gradient(180deg, #232926 0%, #141816 100%);
+    border: 2px solid #47544c;
+    box-shadow: inset 0 2px 0 #5f7066, 0 12px 35px rgba(0,0,0,0.95);
+    padding: 20px;
+    width: 100%;
+    max-width: 560px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #35403a;
+    padding-bottom: 8px;
+  }
+  .modal-header h2 {
+    font-size: 18px;
+    color: #6ee7b7;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .card {
+    background: #111513;
+    border: 1px solid #323d37;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .card.owned { border-color: #34d399; }
+  .card.equipped { border-color: #fbbf24; background: #1d1f14; }
+  .card h3 { font-size: 13px; color: #f0fdf4; }
+  .card p { font-size: 11px; color: #9ca3af; }
+  .setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111513;
+    padding: 8px 12px;
+    border: 1px solid #2e3832;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<div id="pc-frame">
+  <!-- Górny pasek kamienny -->
+  <div id="top-bar">
+    <div class="hud-stats">
+      <div class="stat-pill"><span>POZIOM:</span><strong id="uiLevel">1/15</strong></div>
+      <div class="stat-pill"><span>MASKI:</span><strong id="uiHp">5/5</strong></div>
+      <div class="stat-pill"><span>DUSZA:</span><strong id="uiSoul">0%</strong></div>
+      <div class="stat-pill"><span>MONETY:</span><strong id="uiCoins" style="color:#fbbf24;">0</strong></div>
+    </div>
+    <div class="hud-actions">
+      <button class="stone-btn" id="btnForge">⚒ Kuźnia [C]</button>
+      <button class="stone-btn" id="btnSkills">✦ Skille [V]</button>
+      <button class="stone-btn" id="btnInv">🗡 Ekwipunek [I]</button>
+      <button class="stone-btn" id="btnRestart">↻ Restart [R]</button>
+      <button class="stone-btn" id="btnFullscreen">⛶ Pełny ekran [F]</button>
+      <button class="stone-btn" id="btnPause">❚❚ Pauza [ESC]</button>
+    </div>
+  </div>
+
+  <!-- Główne panoramiczne okno gry -->
+  <div id="stage-wrap">
+    <canvas id="gameCanvas" width="480" height="270"></canvas>
+
+    <!-- Menu Startowe PC -->
+    <div id="startModal" class="modal-overlay">
+      <div class="stone-modal" style="max-width:420px; text-align:center;">
+        <div style="font-size:26px; color:#6ee7b7; font-weight:bold; text-shadow:2px 2px 0 #000;">👑 NISKI KRÓL</div>
+        <div style="font-size:12px; color:#9ca3af; margin-bottom:6px;">Pieśń Szmaragdowych Podziemi — Edycja PC</div>
+        <button class="stone-btn" style="padding:10px; font-size:14px;" id="btnContinue">▶️ KONTYNUUJ WYPRAWĘ</button>
+        <button class="stone-btn" style="padding:10px; font-size:14px;" id="btnNewGame">⚔ NOWA GRA</button>
+        <div class="setting-item">
+          <span>Wybór rozdziału:</span>
+          <select id="levelSelect" style="background:#1c221f;color:#fff;border:1px solid #526158;padding:4px;"></select>
+        </div>
+        <button class="stone-btn" style="padding:8px;" id="btnStartSettings">⚙ USTAWIENIA</button>
+      </div>
+    </div>
+
+    <!-- Menu Pauzy PC -->
+    <div id="pauseModal" class="modal-overlay hidden">
+      <div class="stone-modal" style="max-width:380px; text-align:center;">
+        <div style="font-size:20px; color:#6ee7b7; font-weight:bold;">❚❚ GRA WSTRZYMANA</div>
+        <button class="stone-btn" style="padding:10px;" id="btnResume">▶️ WZNÓW [ESC]</button>
+        <button class="stone-btn" style="padding:10px;" id="btnPauseSettings">⚙ USTAWIENIA</button>
+        <button class="stone-btn" style="padding:10px;" id="btnMainMenu">⌂ MENU GŁÓWNE</button>
+      </div>
+    </div>
+
+    <!-- Okno Ustawień -->
+    <div id="settingsModal" class="modal-overlay hidden">
+      <div class="stone-modal" style="max-width:420px;">
+        <div class="modal-header">
+          <h2>⚙ USTAWIENIA GRY</h2>
+          <button class="stone-btn" id="btnCloseSettings">✕</button>
+        </div>
+        <div class="setting-item">
+          <span>Deszcz i chmury białej mgły:</span>
+          <button class="stone-btn" id="optWeather">Włączone</button>
+        </div>
+        <div class="setting-item">
+          <span>Oświetlenie podziemi:</span>
+          <button class="stone-btn" id="optLight">Standard</button>
+        </div>
+        <div class="setting-item">
+          <span>Wstrząsy kamery (Screen Shake):</span>
+          <button class="stone-btn" id="optShake">Włączone</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Okno Kuźni / Skilli / Ekwipunku -->
+    <div id="drawerModal" class="modal-overlay hidden">
+      <div class="stone-modal" id="drawerContent"></div>
+    </div>
+  </div>
+
+  <!-- Dolny pasek klawiszologii PC -->
+  <div id="controls-hint">
+    <span><b>A / D</b> lub <b>◀️ / ▶️</b> Ruch</span>
+    <span><b>W / Spacja</b> Skok (x2)</span>
+    <span><b>J / Z / LPM</b> 3-Ciosowe Kombo</span>
+    <span><b>S + Atak</b> w powietrzu: Pogo od pił</span>
+    <span><b>Shift / K / PPM</b> Zryw (Dash)</span>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = 480, H = 270;
+
+const LEVELS = [
+  { name: "1. Mechowe Groty", theme: "green", rain: false, length: 2000, boss: false },
+  { name: "2. Deszczowe Ruiny", theme: "green", rain: true, length: 2200, boss: false },
+  { name: "3. Zapomniane Katakumby", theme: "green", rain: true, length: 2400, boss: true, bossName: "Strażnik Mchu" },
+  { name: "4. Wulkaniczna Otchłań", theme: "red", rain: false, length: 2500, boss: true, bossName: "Władca Magmy" },
+  { name: "5. Kryształowa Czeluść", theme: "blue", rain: true, length: 2600, boss: false },
+  { name: "6. Miasto Łez Podziemi", theme: "blue", rain: true, length: 2700, boss: true, bossName: "Rycerz Deszczu" },
+  { name: "7. Szyb Wirujących Pił", theme: "green", rain: false, length: 2800, boss: false },
+  { name: "8. Zamarznięta Grota", theme: "blue", rain: true, length: 2900, boss: true, bossName: "Kryształowy Goliat" },
+  { name: "9. Kuźnia Starożytnych", theme: "red", rain: false, length: 3000, boss: false },
+  { name: "10. Królestwo Tkaczy", theme: "green", rain: true, length: 3100, boss: true, bossName: "Matka Pająków" },
+  { name: "11. Krwawe Rozpadliny", theme: "red", rain: false, length: 3200, boss: false },
+  { name: "12. Błękitna Otchłań", theme: "blue", rain: true, length: 3300, boss: true, bossName: "Widmo Głębin" },
+  { name: "13. Karmazynowy Bastion", theme: "red", rain: false, length: 3400, boss: false },
+  { name: "14. Tron Popiołów", theme: "red", rain: true, length: 3500, boss: true, bossName: "Popielny Tyran" },
+  { name: "15. Serce Podziemi", theme: "green", rain: true, length: 3600, boss: true, bossName: "Pradawny Król" }
+];
+
+const state = {
+  levelIdx: 0,
+  unlockedLevel: 0,
+  coins: 0,
+  soul: 0,
+  swordLevel: 1,
+  enchant: "none",
+  skills: { doubleJump: false, soulWave: false, masterDash: false, extraMask: false, soulHeal: false },
+  swords: [
+    { id: "rusty", name: "Królewskie Ostrze", dmg: 1, range: 26, color: "#e2e8f0", owned: true },
+    { id: "emerald", name: "Szmaragdowy Miecz", dmg: 2, range: 30, color: "#34d399", owned: false },
+    { id: "crystal", name: "Błękitny Rapier", dmg: 3, range: 33, color: "#38bdf8", owned: false },
+    { id: "crimson", name: "Krwawy Wielki Miecz", dmg: 4, range: 38, color: "#f87171", owned: false }
+  ],
+  equippedSword: "rusty",
+  settings: { weather: true, bright: false, shake: true }
+};
+
+try {
+  const saved = localStorage.getItem("niski_krol_pc_save");
+  if (saved) Object.assign(state, JSON.parse(saved));
+} catch(e) {}
+
+function saveGame() {
+  try { localStorage.setItem("niski_krol_pc_save", JSON.stringify(state)); } catch(e) {}
+}
+
+let paused = true;
+let activeModal = "startModal";
+let prevModal = "startModal";
+let ticks = 0;
+let shake = 0;
+let hitStop = 0;
+let camX = 0;
+
+const player = {
+  x: 60, y: 180, vx: 0, vy: 0,
+  w: 12, h: 15,
+  facing: 1,
+  onGround: false,
+  coyote: 0,
+  jumpBuf: 0,
+  jumpsLeft: 1,
+  hp: 5, maxHp: 5,
+  invuln: 0,
+  dashTimer: 0,
+  dashCd: 0,
+  atkTimer: 0,
+  atkCd: 0,
+  combo: 0,
+  comboReset: 0,
+  pogoMode: false,
+  squashX: 1, squashY: 1,
+  afterimages: []
+};
+
+let platforms = [];
+let movingPlatforms = [];
+let saws = [];
+let enemies = [];
+let barrels = [];
+let chests = [];
+let coinsList = [];
+let soulOrbs = [];
+let waves = [];
+let particles = [];
+let fogClouds = [];
+let rainDrops = [];
+let castles = [];
+let grass = [];
+let vines = [];
+let boss = null;
+let gateX = 1900;
+const forgeX = 150;
+const GROUND_BASE = 224;
+const keys = { left: false, right: false, up: false, down: false };
+
+function initLevel(idx) {
+  state.levelIdx = idx;
+  const lvl = LEVELS.at(idx);
+  gateX = lvl.length - 110;
+  player.x = 55;
+  player.y = 170;
+  player.vx = 0;
+  player.vy = 0;
+  player.maxHp = state.skills.extraMask ? 7 : 5;
+  player.hp = player.maxHp;
+  player.invuln = 0;
+  player.dashTimer = 0;
+  player.atkTimer = 0;
+  player.combo = 0;
+  player.afterimages = [];
+  platforms = [];
+  movingPlatforms = [];
+  saws = [];
+  enemies = [];
+  barrels = [];
+  chests = [];
+  coinsList = [];
+  soulOrbs = [];
+  waves = [];
+  particles = [];
+  grass = [];
+  vines = [];
+  boss = null;
+
+  let cx = 0;
+  let segIdx = 0;
+  while (cx < lvl.length) {
+    let segW = 165 + ((segIdx * 59) % 130);
+    let isLowerCave = (segIdx > 1 && segIdx % 4 === 2 && cx < gateX - 280);
+    let groundY = isLowerCave ? 252 : GROUND_BASE;
+    platforms.push({ x: cx, y: groundY, w: segW, h: 55, seed: segIdx * 19 + 5 });
+
+    for (let gx = cx + 4; gx < cx + segW - 4; gx += 4) {
+      grass.push({ x: gx, y: groundY, h: 4 + ((gx * 7) % 6), phase: gx * 0.2 });
+    }
+    if (segIdx > 0 && cx < gateX - 200) {
+      let py = isLowerCave ? 198 : 172 - ((segIdx % 2) * 22);
+      let pw = 68 + ((segIdx * 23) % 40);
+      platforms.push({ x: cx + 30, y: py, w: pw, h: 12, seed: segIdx * 37 });
+      for (let vx = cx + 35; vx < cx + 30 + pw - 8; vx += 15) {
+        vines.push({ x: vx, y: py + 12, len: 12 + (vx % 16), phase: vx * 0.3 });
+      }
+      for (let mx = cx + 38; mx < cx + 30 + pw - 10; mx += 16) {
+        coinsList.push({ x: mx, y: py - 10, vy: 0, collected: false });
+      }
+    }
+    if (segIdx % 2 === 1 && cx < gateX - 250) {
+      movingPlatforms.push({
+        x: cx + segW + 10, y: 194,
+        w: 50, h: 10,
+        startX: cx + segW + 10, startY: 194,
+        rangeX: 46, rangeY: segIdx % 4 === 1 ? 0 : 28,
+        speed: 0.025 + (idx * 0.002),
+        phase: segIdx
+      });
+      cx += 74;
+    }
+    if (segIdx % 3 === 1 && cx < gateX - 180) {
+      barrels.push({ x: cx + segW - 40, y: groundY - 14, broken: false });
+    }
+    if (isLowerCave || (segIdx % 4 === 3 && cx < gateX - 180)) {
+      chests.push({ x: cx + segW * 0.5, y: groundY - 12, opened: false });
+    }
+    if (segIdx > 0 && segIdx % 2 === 0 && cx < gateX - 200) {
+      saws.push({ x: cx + segW * 0.55, y: groundY - 8, r: 11, angle: 0 });
+    }
+    if (segIdx > 0 && cx < gateX - 180) {
+      let etype = segIdx % 2 === 0 ? "beetle" : "weaver";
+      let hpVal = (etype === "beetle" ? 3 : 2) + Math.floor(idx / 3);
+      enemies.push({
+        x: cx + segW * 0.68, y: groundY - 14,
+        type: etype, hp: hpVal, maxHp: hpVal,
+        minX: cx + 10, maxX: cx + segW - 22,
+        dir: -1, flash: 0, burn: 0, chill: 0
+      });
+    }
+    cx += segW + 22;
+    segIdx++;
+  }
+
+  platforms.push({ x: gateX - 150, y: GROUND_BASE, w: 320, h: 55, seed: 999 });
+  for (let gx = gateX - 145; gx < gateX + 160; gx += 4) {
+    grass.push({ x: gx, y: GROUND_BASE, h: 5 + (gx % 5), phase: gx * 0.2 });
+  }
+
+  if (lvl.boss) {
+    boss = {
+      name: lvl.bossName,
+      x: gateX - 30, y: GROUND_BASE - 28,
+      w: 28, h: 28,
+      vy: 0,
+      hp: 20 + idx * 5, maxHp: 20 + idx * 5,
+      dir: -1, timer: 0, flash: 0, chill: 0, burn: 0, dead: false
+    };
+  }
+
+  castles = [];
+  for (let bx = 50; bx < lvl.length; bx += 260) {
+    castles.push({ x: bx, w: 68 + (bx % 40), h: 85 + (bx % 55), tower: (bx % 2 === 0) });
+  }
+  fogClouds = [];
+  for (let i = 0; i < 18; i++) {
+    fogClouds.push({
+      x: Math.random() * lvl.length,
+      y: 155 + Math.random() * 75,
+      w: 55 + Math.random() * 60,
+      h: 14 + Math.random() * 12,
+      speed: 0.16 + Math.random() * 0.28
+    });
+  }
+  rainDrops = [];
+  for (let i = 0; i < 110; i++) {
+    rainDrops.push({ x: Math.random() * W, y: Math.random() * H, speed: 3.6 + Math.random() * 2.0 });
+  }
+  updateUI();
+}
+
+function spawnParticles(x, y, color, count, speed = 2.2) {
+  for (let i = 0; i < count; i++) {
+    let ang = Math.random() * Math.PI * 2;
+    let spd = Math.random() * speed;
+    particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 0.7,
+      life: 15 + Math.random() * 15,
+      color,
+      size: Math.random() < 0.4 ? 2 : 1
+    });
+  }
+}
+
+function getCurrentSword() {
+  return state.swords.find(s => s.id === state.equippedSword) || state.swords.at(0);
+}
+
+function getAttackColor() {
+  if (state.enchant === "fire") return "#fb923c";
+  if (state.enchant === "ice") return "#38bdf8";
+  if (state.enchant === "soul") return "#c084fc";
+  return getCurrentSword().color;
+}
+
+function triggerJump() {
+  if (paused) return;
+  player.jumpBuf = 6;
+}
+
+function triggerDash() {
+  if (paused || player.dashCd > 0) return;
+  player.dashTimer = state.skills.masterDash ? 11 : 8;
+  player.dashCd = state.skills.masterDash ? 24 : 36;
+  player.vx = player.facing * (state.skills.masterDash ? 6.2 : 5.0);
+  player.vy = 0;
+  player.squashX = 1.35;
+  player.squashY = 0.7;
+  spawnParticles(player.x + 6, player.y + 8, "#c084fc", 10, 2.2);
+}
+
+function triggerAttack() {
+  if (paused || player.atkCd > 0) return;
+  player.atkTimer = 9;
+  player.atkCd = 14;
+  player.pogoMode = (!player.onGround && keys.down);
+  if (!player.pogoMode) {
+    player.combo = (player.combo % 3) + 1;
+    player.comboReset = 38;
+    player.vx += player.facing * (player.combo === 3 ? 2.6 : 1.4);
+  } else {
+    player.combo = 1;
+  }
+  const col = getAttackColor();
+  spawnParticles(
+    player.x + 6 + (player.pogoMode ? 0 : player.facing * 14),
+    player.y + (player.pogoMode ? 16 : 7),
+    col, player.combo === 3 ? 12 : 6, 2.5
+  );
+  if (state.skills.soulWave && !player.pogoMode && player.combo === 3) {
+    waves.push({
+      x: player.x + (player.facing > 0 ? 14 : -10),
+      y: player.y + 3,
+      vx: player.facing * 4.5,
+      life: 45,
+      color: col
+    });
+  }
+}
+
+function addShake(val) {
+  if (state.settings.shake) shake = Math.max(shake, val);
+}
+
+function update() {
+  if (paused) return;
+  ticks++;
+  if (hitStop > 0) { hitStop--; return; }
+  if (shake > 0) shake *= 0.85;
+
+  for (let mp of movingPlatforms) {
+    let prevX = mp.x;
+    mp.x = mp.startX + Math.sin(ticks * mp.speed + mp.phase) * mp.rangeX;
+    mp.y = mp.startY + Math.cos(ticks * mp.speed + mp.phase) * mp.rangeY;
+    mp.dx = mp.x - prevX;
+  }
+
+  if (player.invuln > 0) player.invuln--;
+  if (player.dashCd > 0) player.dashCd--;
+  if (player.atkCd > 0) player.atkCd--;
+  if (player.atkTimer > 0) player.atkTimer--;
+  if (player.comboReset > 0) {
+    player.comboReset--;
+    if (player.comboReset === 0) player.combo = 0;
+  }
+  if (player.jumpBuf > 0) player.jumpBuf--;
+  if (player.onGround) {
+    player.coyote = 6;
+    player.jumpsLeft = state.skills.doubleJump ? 2 : 1;
+  } else if (player.coyote > 0) {
+    player.coyote--;
+  }
+
+  player.squashX += (1 - player.squashX) * 0.25;
+  player.squashY += (1 - player.squashY) * 0.25;
+
+  if (player.dashTimer > 0) {
+    player.dashTimer--;
+    if (ticks % 2 === 0) {
+      player.afterimages.push({ x: player.x, y: player.y, facing: player.facing, life: 8 });
+    }
+  } else {
+    let targetVx = 0;
+    if (keys.left) { targetVx = -2.3; player.facing = -1; }
+    if (keys.right) { targetVx = 2.3; player.facing = 1; }
+    player.vx += (targetVx - player.vx) * 0.35;
+    if (player.onGround && Math.abs(player.vx) > 1.3 && ticks % 6 === 0) {
+      spawnParticles(player.x + 6, player.y + 15, "#52665a", 2, 1.0);
+    }
+  }
+
+  if (player.jumpBuf > 0) {
+    if (player.coyote > 0) {
+      player.vy = -5.1;
+      player.onGround = false;
+      player.coyote = 0;
+      player.jumpBuf = 0;
+      player.jumpsLeft = state.skills.doubleJump ? 1 : 0;
+      player.squashX = 0.75;
+      player.squashY = 1.3;
+      spawnParticles(player.x + 6, player.y + 15, "#86efac", 6, 1.5);
+    } else if (player.jumpsLeft > 0) {
+      player.vy = -4.7;
+      player.jumpsLeft--;
+      player.jumpBuf = 0;
+      player.squashX = 0.75;
+      player.squashY = 1.3;
+      spawnParticles(player.x + 6, player.y + 15, "#a7f3d0", 10, 2.0);
+    }
+  }
+
+  if (player.dashTimer === 0) {
+    player.vy = Math.min(5.8, player.vy + 0.26);
+  }
+
+  player.x += player.vx;
+  if (player.x < 4) player.x = 4;
+  if (player.x > LEVELS.at(state.levelIdx).length - 16) player.x = LEVELS.at(state.levelIdx).length - 16;
+
+  let wasOnGround = player.onGround;
+  player.onGround = false;
+  player.y += player.vy;
+
+  const allPlats = platforms.concat(movingPlatforms);
+  for (let p of allPlats) {
+    if (player.x + player.w > p.x + 2 && player.x < p.x + p.w - 2) {
+      if (player.vy >= 0 && player.y + player.h >= p.y && player.y + player.h - player.vy <= p.y + 7) {
+        player.y = p.y - player.h;
+        player.vy = 0;
+        player.onGround = true;
+        if (p.dx) player.x += p.dx;
+        if (!wasOnGround) {
+          player.squashX = 1.25;
+          player.squashY = 0.78;
+          spawnParticles(player.x + 6, player.y + 15, "#64748b", 5, 1.3);
+        }
+      }
+    }
+  }
+
+  if (player.y > H + 15) {
+    damagePlayer(1);
+    player.x = Math.max(45, player.x - 90);
+    player.y = 140;
+    player.vy = 0;
+  }
+
+  for (let i = player.afterimages.length - 1; i >= 0; i--) {
+    player.afterimages.at(i).life--;
+    if (player.afterimages.at(i).life <= 0) player.afterimages.splice(i, 1);
+  }
+
+  const sword = getCurrentSword();
+  const reach = sword.range + (state.swordLevel * 2) + (player.combo === 3 ? 9 : 0);
+  let atkBox = null;
+  if (player.atkTimer > 0) {
+    if (player.pogoMode) {
+      atkBox = { x: player.x - 6, y: player.y + 10, w: 24, h: 18 };
+    } else if (player.facing > 0) {
+      atkBox = { x: player.x + 10, y: player.y - 4, w: reach, h: 22 };
+    } else {
+      atkBox = { x: player.x + 2 - reach, y: player.y - 4, w: reach, h: 22 };
+    }
+  }
+  const totalDmg = sword.dmg + (state.swordLevel - 1) + (player.combo === 3 ? 2 : 0);
+
+  for (let i = waves.length - 1; i >= 0; i--) {
+    waves.at(i).x += waves.at(i).vx;
+    waves.at(i).life--;
+    if (waves.at(i).life <= 0) waves.splice(i, 1);
+  }
+
+  for (let s of saws) {
+    s.angle += 0.18;
+    if (atkBox && player.pogoMode && rectHit(atkBox, { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 })) {
+      if (player.vy > -2) {
+        player.vy = -5.6;
+        player.jumpsLeft = state.skills.doubleJump ? 1 : 0;
+        player.dashCd = 0;
+        addShake(3);
+        hitStop = 2;
+        spawnParticles(s.x, s.y - s.r, "#fef08a", 12, 3.0);
+      }
+    } else if (dist(player.x + 6, player.y + 8, s.x, s.y) < s.r + 5 && player.dashTimer === 0) {
+      damagePlayer(1);
+    }
+  }
+
+  for (let b of barrels) {
+    if (b.broken) continue;
+    if (atkBox && rectHit(atkBox, { x: b.x, y: b.y, w: 12, h: 14 })) {
+      b.broken = true;
+      addShake(3);
+      spawnParticles(b.x + 6, b.y + 7, "#b45309", 14, 2.6);
+      const locked = state.swords.filter(sw => !sw.owned);
+      if (locked.length > 0) {
+        const drop = locked.at(0);
+        drop.owned = true;
+        state.equippedSword = drop.id;
+        spawnParticles(b.x + 6, b.y, drop.color, 18, 3.0);
+        saveGame();
+      } else {
+        for (let k = 0; k < 4; k++) {
+          coinsList.push({ x: b.x + 6, y: b.y, vx: (Math.random() - 0.5) * 3, vy: -2.5 - Math.random() * 1.5, collected: false });
+        }
+      }
+    }
+  }
+
+  for (let ch of chests) {
+    if (ch.opened) continue;
+    if ((atkBox && rectHit(atkBox, { x: ch.x, y: ch.y, w: 16, h: 12 })) || rectHit(player, { x: ch.x, y: ch.y, w: 16, h: 12 })) {
+      ch.opened = true;
+      addShake(2.5);
+      spawnParticles(ch.x + 8, ch.y + 4, "#fbbf24", 15, 2.5);
+      for (let k = 0; k < 6; k++) {
+        coinsList.push({ x: ch.x + 8, y: ch.y, vx: (Math.random() - 0.5) * 3.5, vy: -2.8 - Math.random() * 1.5, collected: false });
+      }
+    }
+  }
+
+  for (let c of coinsList) {
+    if (c.collected) continue;
+    if (c.vx || c.vy) {
+      c.x += c.vx || 0;
+      c.y += c.vy || 0;
+      c.vy = (c.vy || 0) + 0.18;
+      if (c.y > GROUND_BASE - 8) { c.y = GROUND_BASE - 8; c.vx = 0; c.vy = 0; }
+    }
+    if (dist(player.x + 6, player.y + 8, c.x, c.y) < 15) {
+      c.collected = true;
+      state.coins++;
+      spawnParticles(c.x, c.y, "#fde047", 5, 1.5);
+      saveGame();
+      updateUI();
+    }
+  }
+
+  for (let i = soulOrbs.length - 1; i >= 0; i--) {
+    let orb = soulOrbs.at(i);
+    let dx = (player.x + 6) - orb.x;
+    let dy = (player.y + 8) - orb.y;
+    let d = Math.hypot(dx, dy);
+    if (d < 80) {
+      orb.x += (dx / d) * 3.0;
+      orb.y += (dy / d) * 3.0;
+    } else {
+      orb.y += Math.sin(ticks * 0.15 + i) * 0.3;
+    }
+    if (d < 12) {
+      state.soul = Math.min(100, state.soul + 25);
+      if (state.skills.soulHeal && state.soul >= 100 && player.hp < player.maxHp) {
+        player.hp++;
+        state.soul = 0;
+        spawnParticles(player.x + 6, player.y + 4, "#ffffff", 14, 2.2);
+      }
+      soulOrbs.splice(i, 1);
+      updateUI();
+    }
+  }
+
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    let e = enemies.at(i);
+    if (e.flash > 0) e.flash--;
+    if (e.burn > 0) {
+      e.burn--;
+      if (e.burn % 20 === 0) { e.hp -= 1; spawnParticles(e.x + 7, e.y + 5, "#fb923c", 4, 1.2); }
+    }
+    if (e.chill > 0) e.chill--;
+    let spd = (e.type === "weaver" ? 1.0 : 0.65) * (e.chill > 0 ? 0.45 : 1);
+    e.x += e.dir * spd;
+    if (e.x < e.minX) e.dir = 1;
+    if (e.x > e.maxX) e.dir = -1;
+
+    let hitByWave = waves.some(w => rectHit({ x: w.x, y: w.y, w: 12, h: 12 }, { x: e.x, y: e.y, w: 14, h: 14 }));
+    if ((atkBox && rectHit(atkBox, { x: e.x, y: e.y, w: 14, h: 14 }) && e.flash === 0) || (hitByWave && e.flash === 0)) {
+      e.hp -= totalDmg;
+      e.flash = 10;
+      e.x += player.facing * 9;
+      addShake(player.combo === 3 ? 4 : 2);
+      hitStop = player.combo === 3 ? 3 : 1;
+      if (state.enchant === "fire") e.burn = 65;
+      if (state.enchant === "ice") e.chill = 90;
+      if (player.pogoMode) {
+        player.vy = -5.3;
+        player.jumpsLeft = state.skills.doubleJump ? 1 : 0;
+        player.dashCd = 0;
+      }
+      spawnParticles(e.x + 7, e.y + 7, getAttackColor(), 10, 2.5);
+    }
+    if (e.hp <= 0) {
+      spawnParticles(e.x + 7, e.y + 7, "#6ee7b7", 14, 2.6);
+      soulOrbs.push({ x: e.x + 7, y: e.y + 5 });
+      if (state.enchant === "soul") soulOrbs.push({ x: e.x + 3, y: e.y + 2 });
+      coinsList.push({ x: e.x + 7, y: e.y + 4, vx: (Math.random() - 0.5) * 2, vy: -2.2, collected: false });
+      enemies.splice(i, 1);
+      continue;
+    }
+    if (rectHit(player, { x: e.x + 2, y: e.y + 2, w: 10, h: 11 }) && player.dashTimer === 0) {
+      damagePlayer(1);
+    }
+  }
+
+  if (boss && !boss.dead) {
+    if (boss.flash > 0) boss.flash--;
+    if (boss.chill > 0) boss.chill--;
+    if (boss.burn > 0) {
+      boss.burn--;
+      if (boss.burn % 25 === 0) { boss.hp--; spawnParticles(boss.x + 14, boss.y + 10, "#fb923c", 5, 1.5); }
+    }
+    boss.timer++;
+    let bSpd = (boss.chill > 0 ? 0.55 : 1.15);
+    if (Math.abs(player.x - boss.x) < 280) {
+      boss.dir = player.x < boss.x ? -1 : 1;
+      boss.x += boss.dir * bSpd;
+      if (boss.timer % 110 === 0 && boss.y >= GROUND_BASE - 28) {
+        boss.vy = -4.5;
+      }
+    }
+    boss.vy += 0.24;
+    boss.y += boss.vy;
+    if (boss.y >= GROUND_BASE - 28) { boss.y = GROUND_BASE - 28; boss.vy = 0; }
+    if (atkBox && rectHit(atkBox, boss) && boss.flash === 0) {
+      boss.hp -= totalDmg;
+      boss.flash = 10;
+      addShake(4.5);
+      hitStop = 3;
+      if (state.enchant === "fire") boss.burn = 65;
+      if (state.enchant === "ice") boss.chill = 90;
+      if (player.pogoMode) {
+        player.vy = -5.5;
+        player.jumpsLeft = state.skills.doubleJump ? 1 : 0;
+        player.dashCd = 0;
+      }
+      spawnParticles(boss.x + 14, boss.y + 14, getAttackColor(), 14, 3.0);
+    }
+    if (boss.hp <= 0) {
+      boss.dead = true;
+      addShake(7);
+      spawnParticles(boss.x + 14, boss.y + 14, "#fbbf24", 35, 3.8);
+      for (let k = 0; k < 12; k++) {
+        coinsList.push({ x: boss.x + 14, y: boss.y + 10, vx: (Math.random() - 0.5) * 4.5, vy: -3 - Math.random() * 2, collected: false });
+      }
+    } else if (rectHit(player, boss) && player.dashTimer === 0) {
+      damagePlayer(1);
+    }
+  }
+
+  if ((!boss || boss.dead) && Math.abs(player.x - gateX) < 20) {
+    if (state.levelIdx + 1 < LEVELS.length) {
+      state.unlockedLevel = Math.max(state.unlockedLevel, state.levelIdx + 1);
+      saveGame();
+      populateLevelSelect();
+      initLevel(state.levelIdx + 1);
+    } else {
+      initLevel(0);
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    let pt = particles.at(i);
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.vy += 0.08;
+    pt.life--;
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+  for (let fc of fogClouds) {
+    fc.x += fc.speed;
+    if (fc.x > LEVELS.at(state.levelIdx).length) fc.x = -fc.w;
+  }
+  if (state.settings.weather && LEVELS.at(state.levelIdx).rain) {
+    for (let rd of rainDrops) {
+      rd.x -= 1.0;
+      rd.y += rd.speed;
+      if (rd.y > GROUND_BASE) {
+        if (Math.random() < 0.35) spawnParticles(camX + rd.x, GROUND_BASE - 1, "#93c5fd", 1, 0.8);
+        rd.y = -5;
+        rd.x = Math.random() * (W + 50);
+      }
+    }
+  }
+
+  let targetCamX = player.x - W * 0.42 + player.facing * 32;
+  targetCamX = Math.max(0, Math.min(LEVELS.at(state.levelIdx).length - W, targetCamX));
+  camX += (targetCamX - camX) * 0.14;
+}
+
+function damagePlayer(amt) {
+  if (player.invuln > 0) return;
+  player.hp -= amt;
+  player.invuln = 48;
+  player.vy = -3.0;
+  addShake(5);
+  spawnParticles(player.x + 6, player.y + 8, "#ef4444", 12, 2.5);
+  updateUI();
+  if (player.hp <= 0) initLevel(state.levelIdx);
+}
+
+function rectHit(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function dist(x1, y1, x2, y2) {
+  return Math.hypot(x2 - x1, y2 - y1);
+}
+
+function draw() {
+  const lvl = LEVELS.at(state.levelIdx);
+  const sx = (Math.random() - 0.5) * shake;
+  const sy = (Math.random() - 0.5) * shake;
+  let bgTop = "#050807", bgBot = "#0d1712", lightCol = "rgba(110, 231, 183, 0.055)";
+  if (lvl.theme === "blue") { bgTop = "#05080d"; bgBot = "#0c1824"; lightCol = "rgba(56, 189, 248, 0.06)"; }
+  else if (lvl.theme === "red") { bgTop = "#0c0505"; bgBot = "#1f0d0c"; lightCol = "rgba(248, 113, 113, 0.06)"; }
+  if (state.settings.bright) lightCol = "rgba(200, 245, 220, 0.11)";
+
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, bgTop);
+  grad.addColorStop(1, bgBot);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.translate(Math.floor(-camX + sx), Math.floor(sy));
+
+  for (let c of castles) {
+    let px = c.x + camX * 0.45;
+    ctx.fillStyle = "#0a0f0d";
+    ctx.fillRect(px, GROUND_BASE - c.h, c.w, c.h);
+    ctx.strokeStyle = "#16211c";
+    ctx.strokeRect(px, GROUND_BASE - c.h, c.w, c.h);
+    if (c.tower) {
+      ctx.fillRect(px + 12, GROUND_BASE - c.h - 28, 26, 28);
+      ctx.fillRect(px + 12, GROUND_BASE - c.h - 33, 6, 5);
+      ctx.fillRect(px + 32, GROUND_BASE - c.h - 33, 6, 5);
+    }
+    ctx.fillStyle = lvl.theme === "red" ? "#7f1d1d" : (lvl.theme === "blue" ? "#0369a1" : "#14532d");
+    ctx.fillRect(px + 18, GROUND_BASE - c.h + 16, 5, 7);
+    ctx.fillRect(px + 38, GROUND_BASE - c.h + 28, 5, 7);
+  }
+
+  for (let rx = 90; rx < lvl.length; rx += 280) {
+    ctx.fillStyle = lightCol;
+    ctx.beginPath();
+    ctx.moveTo(rx, 0);
+    ctx.lineTo(rx + 48, 0);
+    ctx.lineTo(rx + 115, GROUND_BASE);
+    ctx.lineTo(rx + 30, GROUND_BASE);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  if (state.settings.weather) {
+    for (let fc of fogClouds) {
+      ctx.fillStyle = "rgba(235, 245, 242, 0.08)";
+      ctx.fillRect(Math.floor(fc.x), Math.floor(fc.y), Math.floor(fc.w), Math.floor(fc.h));
+      ctx.fillRect(Math.floor(fc.x + 10), Math.floor(fc.y - 4), Math.floor(fc.w - 20), 4);
+    }
+  }
+
+  drawForge(forgeX, GROUND_BASE - 28);
+  for (let p of platforms) {
+    if (p.x + p.w < camX - 20 || p.x > camX + W + 20) continue;
+    drawStoneBlock(p);
+  }
+  for (let mp of movingPlatforms) {
+    drawStoneBlock(mp, true);
+  }
+  for (let v of vines) {
+    if (v.x < camX - 10 || v.x > camX + W + 10) continue;
+    let sway = Math.sin(ticks * 0.05 + v.phase) * 2;
+    ctx.strokeStyle = "#166534";
+    ctx.beginPath();
+    ctx.moveTo(v.x, v.y);
+    ctx.lineTo(v.x + sway, v.y + v.len);
+    ctx.stroke();
+  }
+  for (let g of grass) {
+    if (g.x < camX - 10 || g.x > camX + W + 10) continue;
+    let sway = Math.sin(ticks * 0.06 + g.phase) * 1.5;
+    if (Math.abs(g.x - (player.x + 6)) < 12 && player.onGround) sway += (g.x > player.x + 6 ? 3 : -3);
+    ctx.strokeStyle = (g.x % 8 === 0) ? "#22c55e" : "#15803d";
+    ctx.beginPath();
+    ctx.moveTo(g.x, g.y);
+    ctx.lineTo(g.x + sway, g.y - g.h);
+    ctx.stroke();
+  }
+
+  drawGate(gateX, GROUND_BASE - 32);
+
+  for (let b of barrels) {
+    if (b.broken) continue;
+    drawShadow(b.x, b.y + 13, 12);
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(b.x, b.y, 12, 14);
+    ctx.fillStyle = "#451a03";
+    ctx.fillRect(b.x, b.y + 3, 12, 2);
+    ctx.fillRect(b.x, b.y + 10, 12, 2);
+  }
+  for (let ch of chests) {
+    drawShadow(ch.x, ch.y + 11, 16);
+    ctx.fillStyle = ch.opened ? "#451a03" : "#92400e";
+    ctx.fillRect(ch.x, ch.y, 16, 12);
+    ctx.strokeStyle = "#fbbf24";
+    ctx.strokeRect(ch.x, ch.y, 16, 12);
+  }
+  for (let c of coinsList) {
+    if (c.collected) continue;
+    let bob = Math.sin(ticks * 0.12 + c.x) * 1.5;
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillRect(Math.floor(c.x - 2), Math.floor(c.y - 3 + bob), 5, 6);
+    ctx.fillStyle = "#fef08a";
+    ctx.fillRect(Math.floor(c.x - 1), Math.floor(c.y - 2 + bob), 2, 3);
+  }
+  for (let orb of soulOrbs) {
+    ctx.fillStyle = "rgba(240, 253, 250, 0.35)";
+    ctx.beginPath();
+    ctx.arc(orb.x, orb.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(orb.x - 2, orb.y - 2, 4, 4);
+  }
+  for (let s of saws) {
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.angle);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillRect(-s.r, -2, s.r * 2, 4);
+    ctx.fillRect(-2, -s.r, 4, s.r * 2);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-s.r + 1, -2, (s.r - 1) * 2, 4);
+    ctx.fillRect(-2, -s.r + 1, 4, (s.r - 1) * 2);
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(-3, -3, 6, 6);
+    ctx.restore();
+  }
+  for (let e of enemies) {
+    drawShadow(e.x, e.y + 13, 14);
+    drawEnemy(e);
+  }
+  if (boss && !boss.dead) {
+    drawShadow(boss.x, boss.y + 27, 28);
+    drawBoss(boss);
+  }
+  for (let ai of player.afterimages) {
+    ctx.fillStyle = `rgba(192, 132, 252, ${ai.life * 0.05})`;
+    ctx.fillRect(ai.x, ai.y, player.w, player.h);
+  }
+  if (player.invuln === 0 || player.invuln % 4 < 2) {
+    drawShadow(player.x, player.y + 14, 12);
+    drawKing();
+  }
+  if (player.atkTimer > 0) drawSlash();
+  for (let wv of waves) {
+    ctx.fillStyle = wv.color;
+    ctx.fillRect(wv.x, wv.y, 10, 12);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(wv.x + 2, wv.y + 2, 6, 8);
+  }
+  for (let pt of particles) {
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(Math.floor(pt.x), Math.floor(pt.y), pt.size, pt.size);
+  }
+  ctx.restore();
+
+  if (state.settings.weather && lvl.rain) {
+    ctx.strokeStyle = "rgba(147, 197, 253, 0.35)";
+    ctx.beginPath();
+    for (let rd of rainDrops) {
+      ctx.moveTo(rd.x, rd.y);
+      ctx.lineTo(rd.x - 2, rd.y + 6);
+    }
+    ctx.stroke();
+  }
+  for (let i = 0; i < player.maxHp; i++) {
+    ctx.fillStyle = i < player.hp ? "#f8fafc" : "#1e293b";
+    ctx.fillRect(8 + i * 9, 8, 7, 9);
+    ctx.strokeStyle = "#090d0b";
+    ctx.strokeRect(8 + i * 9, 8, 7, 9);
+  }
+  if (boss && !boss.dead && Math.abs(player.x - boss.x) < 280) {
+    ctx.fillStyle = "rgba(0,0,0,0.75)";
+    ctx.fillRect(110, 248, 260, 12);
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(112, 250, Math.max(0, (boss.hp / boss.maxHp) * 256), 8);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "9px monospace";
+    ctx.fillText(boss.name.toUpperCase(), 114, 245);
+  }
+}
+
+function drawStoneBlock(p, isMoving = false) {
+  ctx.fillStyle = isMoving ? "#1e293b" : "#171c19";
+  ctx.fillRect(p.x, p.y, p.w, p.h);
+  let step = 18;
+  for (let bx = p.x; bx < p.x + p.w - 4; bx += step) {
+    let bw = Math.min(step - 2, (p.x + p.w) - bx);
+    ctx.fillStyle = ((Math.floor(bx + p.seed) % 3) === 0) ? "#232b26" : "#1c231f";
+    ctx.fillRect(bx + 1, p.y + 2, bw, Math.min(10, p.h - 3));
+    ctx.fillStyle = "#334038";
+    ctx.fillRect(bx + 1, p.y + 2, bw, 1);
+  }
+  ctx.fillStyle = isMoving ? "#38bdf8" : "#15803d";
+  ctx.fillRect(p.x, p.y, p.w, 2);
+}
+
+function drawShadow(x, y, w) {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.fillRect(Math.floor(x + 1), Math.floor(y), Math.floor(w - 2), 2);
+}
+
+function drawForge(x, y) {
+  ctx.fillStyle = "#1c1917";
+  ctx.fillRect(x, y, 38, 28);
+  ctx.fillStyle = "#44403c";
+  ctx.fillRect(x - 3, y - 4, 44, 5);
+  let glow = 4 + Math.sin(ticks * 0.25) * 2;
+  ctx.fillStyle = "#ea580c";
+  ctx.fillRect(x + 5, y + 16, 10, 10);
+  ctx.fillStyle = "#fde047";
+  ctx.fillRect(x + 7, y + 18, 6, glow);
+  ctx.fillStyle = "#64748b";
+  ctx.fillRect(x + 22, y + 21, 10, 7);
+  ctx.fillStyle = "#e7e5e4";
+  ctx.font = "6px monospace";
+  ctx.fillText("KUŹNIA", x + 6, y + 7);
+}
+
+function drawGate(x, y) {
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(x, y, 24, 32);
+  ctx.strokeStyle = (!boss || boss.dead) ? "#34d399" : "#ef4444";
+  ctx.strokeRect(x, y, 24, 32);
+  if (!boss || boss.dead) {
+    ctx.fillStyle = "rgba(52, 211, 153, 0.35)";
+    ctx.fillRect(x + 3, y + 3, 18, 28);
+  }
+}
+
+function drawKing() {
+  ctx.save();
+  let cx = Math.floor(player.x + player.w / 2);
+  let cy = Math.floor(player.y + player.h);
+  ctx.translate(cx, cy);
+  ctx.scale(player.facing * player.squashX, player.squashY);
+  ctx.fillStyle = "rgba(250, 204, 21, 0.14)";
+  ctx.beginPath();
+  ctx.arc(0, -10, 12, 0, Math.PI * 2);
+  ctx.fill();
+  let legOffset = (player.onGround && Math.abs(player.vx) > 0.4) ? Math.sin(ticks * 0.45) * 2.5 : 0;
+  ctx.fillStyle = "#1e1b18";
+  ctx.fillRect(-4 + legOffset, -3, 3, 3);
+  ctx.fillRect(1 - legOffset, -3, 3, 3);
+  let capeSway = Math.sin(ticks * 0.2) * 1 - Math.abs(player.vx) * 0.8;
+  ctx.fillStyle = "#991b1b";
+  ctx.fillRect(-6 + capeSway, -10, 11, 8);
+  ctx.fillStyle = "#dc2626";
+  ctx.fillRect(-5, -10, 10, 7);
+  ctx.fillStyle = "#fed7aa";
+  ctx.fillRect(-4, -13, 8, 4);
+  ctx.fillStyle = "#111827";
+  ctx.fillRect(1, -12, 2, 2);
+  ctx.fillStyle = "#78350f";
+  ctx.fillRect(-4, -9, 8, 2);
+  ctx.fillStyle = "#facc15";
+  ctx.fillRect(-4, -16, 8, 3);
+  ctx.fillRect(-4, -17, 2, 1);
+  ctx.fillRect(-1, -17, 2, 1);
+  ctx.fillRect(2, -17, 2, 1);
+  ctx.fillStyle = getAttackColor();
+  ctx.fillRect(-6, -7, 7, 2);
+  ctx.restore();
+}
+
+function drawEnemy(e) {
+  if (e.flash > 0 && e.flash % 2 === 0) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(e.x, e.y, 14, 14);
+    return;
+  }
+  if (e.type === "beetle") {
+    ctx.fillStyle = e.chill > 0 ? "#38bdf8" : "#15803d";
+    ctx.fillRect(e.x + 1, e.y + 3, 12, 9);
+    ctx.fillStyle = "#052e16";
+    ctx.fillRect(e.x + 2, e.y + 9, 10, 3);
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(e.dir > 0 ? e.x + 9 : e.x + 3, e.y + 5, 2, 2);
+  } else {
+    ctx.fillStyle = e.chill > 0 ? "#7dd3fc" : "#6b21a8";
+    ctx.fillRect(e.x + 2, e.y + 2, 10, 8);
+    ctx.fillStyle = "#f43f5e";
+    ctx.fillRect(e.x + 4, e.y + 5, 2, 2);
+    ctx.fillRect(e.x + 8, e.y + 5, 2, 2);
+  }
+}
+
+function drawBoss(b) {
+  if (b.flash > 0 && b.flash % 2 === 0) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    return;
+  }
+  const lvl = LEVELS.at(state.levelIdx);
+  ctx.fillStyle = lvl.theme === "red" ? "#991b1b" : (lvl.theme === "blue" ? "#1e3a8a" : "#14532d");
+  ctx.fillRect(b.x, b.y + 4, b.w, b.h - 4);
+  ctx.strokeStyle = "#facc15";
+  ctx.strokeRect(b.x, b.y + 4, b.w, b.h - 4);
+  ctx.fillStyle = "#facc15";
+  ctx.fillRect(b.x + 3, b.y, 4, 5);
+  ctx.fillRect(b.x + b.w - 7, b.y, 4, 5);
+  ctx.fillStyle = "#fef08a";
+  ctx.fillRect(b.x + 6, b.y + 10, 4, 3);
+  ctx.fillRect(b.x + b.w - 10, b.y + 10, 4, 3);
+}
+
+function drawSlash() {
+  const col = getAttackColor();
+  const sword = getCurrentSword();
+  const reach = sword.range + (state.swordLevel * 2) + (player.combo === 3 ? 9 : 0);
+  ctx.save();
+  ctx.strokeStyle = col;
+  ctx.lineWidth = player.combo === 3 ? 4 : 2.5;
+  ctx.beginPath();
+  if (player.pogoMode) {
+    ctx.arc(player.x + 6, player.y + 12, 14, 0.2, Math.PI - 0.2);
+  } else if (player.facing > 0) {
+    ctx.arc(player.x + 8, player.y + 8, reach * 0.8, player.combo === 3 ? -1.4 : -0.9, 0.9);
+  } else {
+    ctx.arc(player.x + 4, player.y + 8, reach * 0.8, Math.PI - 0.9, player.combo === 3 ? Math.PI + 1.4 : Math.PI + 0.9);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function updateUI() {
+  document.getElementById("uiLevel").textContent = `${state.levelIdx + 1}/${LEVELS.length}`;
+  document.getElementById("uiHp").textContent = `${player.hp}/${player.maxHp}`;
+  document.getElementById("uiSoul").textContent = `${state.soul}%`;
+  document.getElementById("uiCoins").textContent = state.coins;
+  if (activeModal && (activeModal === "forge" || activeModal === "skills" || activeModal === "inv")) {
+    renderDrawerModal(activeModal);
+  }
+}
+
+function showModal(id) {
+  document.querySelectorAll(".modal-overlay").forEach(m => m.classList.add("hidden"));
+  document.querySelectorAll(".hud-actions .stone-btn").forEach(b => b.classList.remove("active-tab"));
+  activeModal = id;
+  if (!id) {
+    paused = false;
+    return;
+  }
+  paused = true;
+  if (id === "forge" || id === "skills" || id === "inv") {
+    document.getElementById("drawerModal").classList.remove("hidden");
+    if (id === "forge") document.getElementById("btnForge").classList.add("active-tab");
+    if (id === "skills") document.getElementById("btnSkills").classList.add("active-tab");
+    if (id === "inv") document.getElementById("btnInv").classList.add("active-tab");
+    renderDrawerModal(id);
+  } else {
+    document.getElementById(id).classList.remove("hidden");
+  }
+}
+
+function renderDrawerModal(tab) {
+  const box = document.getElementById("drawerContent");
+  if (tab === "forge") {
+    const cost = state.swordLevel * 12;
+    box.innerHTML = `
+      <div class="modal-header">
+        <h2>⚒ KUŹNIA KOWALA (Ostrze Poz. ${state.swordLevel}/6)</h2>
+        <button class="stone-btn" onclick="showModal(null)">✕ [ESC]</button>
+      </div>
+      <div class="grid-cards">
+        <div class="card">
+          <div><h3>Przekuj Ostrze</h3><p>+1 Obrażeń, +2 Zasięgu cięcia</p></div>
+          <button class="stone-btn" onclick="upgradeSword()">${state.swordLevel >= 6 ? 'MAKSIMUM' : 'Ulepsz (' + cost + ' 🪙)'}</button>
+        </div>
+        <div class="card ${state.enchant === 'fire' ? 'equipped' : ''}">
+          <div><h3>🔥 Runy Ognia</h3><p>Podpala wrogów i bossa</p></div>
+          <button class="stone-btn" onclick="buyEnchant('fire', 15)">${state.enchant === 'fire' ? 'AKTYWNE' : 'Zaklnij (15 🪙)'}</button>
+        </div>
+        <div class="card ${state.enchant === 'ice' ? 'equipped' : ''}">
+          <div><h3>❄ Runy Lodu</h3><p>Spowalnia wrogów szronem</p></div>
+          <button class="stone-btn" onclick="buyEnchant('ice', 15)">${state.enchant === 'ice' ? 'AKTYWNE' : 'Zaklnij (15 🪙)'}</button>
+        </div>
+        <div class="card ${state.enchant === 'soul' ? 'equipped' : ''}">
+          <div><h3>✦ Runy Dusz</h3><p>Podwójne dusze z pokonanych wrogów</p></div>
+          <button class="stone-btn" onclick="buyEnchant('soul', 20)">${state.enchant === 'soul' ? 'AKTYWNE' : 'Zaklnij (20 🪙)'}</button>
+        </div>
+      </div>`;
+  } else if (tab === "skills") {
+    const list = [
+      { key: "doubleJump", name: "Podwójny Skok", desc: "Pozwala odbić się drugi raz w powietrzu", cost: 10 },
+      { key: "masterDash", name: "Mistrzowski Zryw", desc: "Dłuższy zasięg i szybsze odnowienie zrywu", cost: 12 },
+      { key: "soulWave", name: "Fala Dusz", desc: "3. cios w kombo wystrzeliwuje falę energii", cost: 18 },
+      { key: "extraMask", name: "Korona Życia", desc: "Zwiększa maksymalne zdrowie o +2 maski", cost: 20 },
+      { key: "soulHeal", name: "Dar Dusz", desc: "Pełne 100% duszy automatycznie leczy 1 maskę", cost: 15 }
+    ];
+    box.innerHTML = `
+      <div class="modal-header">
+        <h2>✦ DRZEWKO UMIEJĘTNOŚCI (TRWAŁE)</h2>
+        <button class="stone-btn" onclick="showModal(null)">✕ [ESC]</button>
+      </div>
+      <div class="grid-cards">
+        ${list.map(s => {
+          const owned = state.skills[s.key];
+          return `
+            <div class="card ${owned ? 'owned' : ''}">
+              <div><h3>${s.name}</h3><p>${s.desc}</p></div>
+              <button class="stone-btn" onclick="buySkill('${s.key}', ${s.cost})">${owned ? 'ODBLOKOWANO' : 'Kup (' + s.cost + ' 🪙)'}</button>
+            </div>`;
+        }).join("")}
+      </div>`;
+  } else if (tab === "inv") {
+    box.innerHTML = `
+      <div class="modal-header">
+        <h2>🗡 EKWIPUNEK (MIECZE Z BECZEK)</h2>
+        <button class="stone-btn" onclick="showModal(null)">✕ [ESC]</button>
+      </div>
+      <div class="grid-cards">
+        ${state.swords.map(sw => {
+          const eq = state.equippedSword === sw.id;
+          return `
+            <div class="card ${eq ? 'equipped' : (sw.owned ? 'owned' : '')}">
+              <div><h3>${sw.name}</h3><p>Obrażenia: +${sw.dmg} | Zasięg: ${sw.range}</p></div>
+              <button class="stone-btn" onclick="equipSword('${sw.id}')">${!sw.owned ? 'ROZBIJAJ BECZKI' : (eq ? 'ZAŁOŻONY' : 'ZAŁÓŻ')}</button>
+            </div>`;
+        }).join("")}
+      </div>`;
+  }
+}
+
+window.upgradeSword = function() {
+  const cost = state.swordLevel * 12;
+  if (state.swordLevel < 6 && state.coins >= cost) {
+    state.coins -= cost;
+    state.swordLevel++;
+    saveGame();
+    updateUI();
+  }
+};
+
+window.buyEnchant = function(type, cost) {
+  if (state.enchant !== type && state.coins >= cost) {
+    state.coins -= cost;
+    state.enchant = type;
+    saveGame();
+    updateUI();
+  }
+};
+
+window.buySkill = function(key, cost) {
+  if (!state.skills[key] && state.coins >= cost) {
+    state.coins -= cost;
+    state.skills[key] = true;
+    if (key === "extraMask") {
+      player.maxHp = 7;
+      player.hp = Math.min(player.maxHp, player.hp + 2);
+    }
+    saveGame();
+    updateUI();
+  }
+};
+
+window.equipSword = function(id) {
+  const sw = state.swords.find(s => s.id === id);
+  if (sw && sw.owned) {
+    state.equippedSword = id;
+    saveGame();
+    updateUI();
+  }
+};
+
+function populateLevelSelect() {
+  const sel = document.getElementById("levelSelect");
+  sel.innerHTML = "";
+  LEVELS.forEach((l, i) => {
+    if (i <= state.unlockedLevel) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = l.name;
+      if (i === state.levelIdx) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  });
+}
+
+function toggleFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) {
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  } else {
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
+}
+
+document.getElementById("btnContinue").onclick = () => {
+  initLevel(parseInt(document.getElementById("levelSelect").value || "0", 10));
+  showModal(null);
+};
+document.getElementById("btnNewGame").onclick = () => {
+  state.levelIdx = 0; state.unlockedLevel = 0; state.coins = 15; state.soul = 50;
+  state.swordLevel = 1; state.enchant = "none";
+  state.skills = { doubleJump: false, soulWave: false, masterDash: false, extraMask: false, soulHeal: false };
+  state.swords.forEach((s, i) => s.owned = (i === 0));
+  state.equippedSword = "rusty";
+  saveGame();
+  populateLevelSelect();
+  initLevel(0);
+  showModal(null);
+};
+document.getElementById("btnForge").onclick = () => showModal(activeModal === "forge" ? null : "forge");
+document.getElementById("btnSkills").onclick = () => showModal(activeModal === "skills" ? null : "skills");
+document.getElementById("btnInv").onclick = () => showModal(activeModal === "inv" ? null : "inv");
+document.getElementById("btnRestart").onclick = () => { initLevel(state.levelIdx); showModal(null); };
+document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+document.getElementById("btnPause").onclick = () => showModal(activeModal === "pauseModal" ? null : "pauseModal");
+document.getElementById("btnResume").onclick = () => showModal(null);
+document.getElementById("btnMainMenu").onclick = () => { populateLevelSelect(); showModal("startModal"); };
+document.getElementById("btnStartSettings").onclick = () => { prevModal = "startModal"; showModal("settingsModal"); };
+document.getElementById("btnPauseSettings").onclick = () => { prevModal = "pauseModal"; showModal("settingsModal"); };
+document.getElementById("btnCloseSettings").onclick = () => showModal(prevModal);
+
+document.getElementById("optWeather").onclick = (e) => {
+  state.settings.weather = !state.settings.weather;
+  e.target.textContent = state.settings.weather ? "Włączone" : "Wyłączone";
+  saveGame();
+};
+document.getElementById("optLight").onclick = (e) => {
+  state.settings.bright = !state.settings.bright;
+  e.target.textContent = state.settings.bright ? "Jaśniej" : "Standard";
+  saveGame();
+};
+document.getElementById("optShake").onclick = (e) => {
+  state.settings.shake = !state.settings.shake;
+  e.target.textContent = state.settings.shake ? "Włączone" : "Wyłączone";
+  saveGame();
+};
+
+window.addEventListener("keydown", (e) => {
+  if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+  if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+  if (e.code === "ArrowDown" || e.code === "KeyS") keys.down = true;
+  if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
+    e.preventDefault();
+    triggerJump();
+  }
+  if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK") triggerDash();
+  if (e.code === "KeyZ" || e.code === "KeyJ") triggerAttack();
+  if (e.code === "KeyC") showModal(activeModal === "forge" ? null : "forge");
+  if (e.code === "KeyV") showModal(activeModal === "skills" ? null : "skills");
+  if (e.code === "KeyI") showModal(activeModal === "inv" ? null : "inv");
+  if (e.code === "KeyR" && !paused) initLevel(state.levelIdx);
+  if (e.code === "KeyF") toggleFullscreen();
+  if (e.code === "Escape") {
+    if (activeModal && activeModal !== "startModal") showModal(null);
+    else if (!activeModal) showModal("pauseModal");
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+  if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+  if (e.code === "ArrowDown" || e.code === "KeyS") keys.down = false;
+});
+
+canvas.addEventListener("mousedown", (e) => {
+  if (paused) return;
+  if (e.button === 0) triggerAttack();
+  if (e.button === 2) triggerDash();
+});
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+populateLevelSelect();
+initLevel(state.levelIdx);
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
