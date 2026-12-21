@@ -1,4 +1,4 @@
-# Wysoki Król: Pieśń Podziemi — kontekst dla agenta
+# Niski Król: Pieśń Podziemi — kontekst dla agenta
 
 ## Jak powstała gra
 - Paweł (syn Marcina) napisał pierwszą wersję w pliku `src/graPawl.html`. To był punkt wyjścia.

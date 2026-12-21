@@ -1,10 +1,9 @@
-import os, re
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+import re
 def rep0(s,a,b):
     assert s.count(a)==1,a; return s.replace(a,b)
-o=open('graPawl.html',encoding='utf-8').read()
+o=open('src/graPawl.html',encoding='utf-8').read()
 def cut(a,b): i=o.index(a); return o[i:o.index(b,i)]
-js=''.join(open(f,encoding='utf-8').read() for f in ('g1.js','g2.js','level.js','g3.js','foes.js','boss.js','gfx.js','g4.js','looks.js','editor.js','fast.js','touch.js'))
+js=''.join(open('src/'+f,encoding='utf-8').read() for f in ('g1.js','g2.js','level.js','g3.js','foes.js','boss.js','gfx.js','g4.js','looks.js','editor.js','fast.js','touch.js'))
 js=js.replace('@@LEVELS@@',cut('const LEVELS','const state =').strip()).replace('@@STATE@@',cut('const state =','try {').strip())
 for a,(n,t) in {"Strażnik Mchu": ["Mszarnik", "Zarośnięty Stróż"], "Władca Magmy": ["Ignaroth", "Serce Żużlu"], "Rycerz Deszczu": ["Lamentor", "Rycerz Wiecznej Ulewy"], "Kryształowy Goliat": ["Szronogrom", "Kryształowy Kolos"], "Matka Pająków": ["Nićmora", "Matka Tkaczy"], "Widmo Głębin": ["Topielnik", "Szept z Głębin"], "Popielny Tyran": ["Popiołomir", "Tyran Zgliszcz"], "Pradawny Król": ["Wszebór Pusty", "Pierwszy Król Podziemi"]}.items(): js=rep0(js,'bossName: "'+a+'"','bossName: "'+n+'", bossTitle: "'+t+'"')
 ui=cut('function updateUI()','populateLevelSelect();\ninitLevel(state.levelIdx);\nfunction loop')
@@ -162,7 +161,7 @@ h=rep(h,'</style>',"""
 a=h.index('    <!-- Menu Startowe PC -->'); b=h.index('    <!-- Okno Ustawień -->'); h=h[:a]+'''    <!-- Menu startowe -->
     <div id="startModal" class="modal-overlay">
       <div class="title-box">
-        <canvas id="logoCanvas" width="300" height="92" role="img" aria-label="Wysoki Król"></canvas>
+        <canvas id="logoCanvas" width="300" height="92" role="img" aria-label="Niski Król"></canvas>
         <div class="sub">PIEŚŃ PODZIEMI</div>
         <button class="stone-btn menu-btn" data-icon="play" id="btnContinue"><span>Graj</span></button>
         <div class="chapter"><button class="stone-btn" id="chPrev" aria-label="Poprzedni rozdział">◀</button><div id="chapterName"></div><button class="stone-btn" id="chNext" aria-label="Następny rozdział">▶</button></div>
@@ -217,7 +216,7 @@ if 'mobile' in sys.argv:
     m=rep(m,'<meta name="viewport" content="width=device-width, initial-scale=1.0">','<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="theme-color" content="#05080a">')
     m=m.replace('(Edycja PC)','(Mobile)')
     m=rep(m,'</style>',open('mobile.css',encoding='utf-8').read()+'</style>',) if m.count('</style>')==1 else m
-    m=rep(m,'    <!-- Kreator map -->','    <div id="touch"><div id="stick"><div id="knob"></div></div><div class="tb" data-a="atk" data-i="sword"></div><div class="tb" data-a="jump" data-i="up"></div><div class="tb" data-a="dash" data-i="dash"></div></div><button id="tPause" aria-label="Pauza"></button>\n    <div id="topDrawer"><div id="tdPanel"><button class="stone-btn" data-icon="anvil" id="pForge"><span>Kuźnia</span></button><button class="stone-btn" data-icon="tree" id="pSkills"><span>Skille</span></button><button class="stone-btn" data-icon="sword" id="pInv"><span>Ekwipunek</span></button><button id="tdHandle" aria-label="Pokaż lub schowaj pasek" aria-expanded="false"><i></i></button></div></div>\n    <div id="rotate" hidden><b>Obróć telefon</b><span>Gra działa w poziomie</span></div><div id="loading"><b>WYSOKI KRÓL</b><span>Rzeźbienie jaskini...</span><i><u id="loadBar"></u></i></div>\n    <!-- Kreator map -->')
+    m=rep(m,'    <!-- Kreator map -->','    <div id="touch"><div id="stick"><div id="knob"></div></div><div class="tb" data-a="atk" data-i="sword"></div><div class="tb" data-a="jump" data-i="up"></div><div class="tb" data-a="dash" data-i="dash"></div></div><button id="tPause" aria-label="Pauza"></button>\n    <div id="topDrawer"><div id="tdPanel"><button class="stone-btn" data-icon="anvil" id="pForge"><span>Kuźnia</span></button><button class="stone-btn" data-icon="tree" id="pSkills"><span>Skille</span></button><button class="stone-btn" data-icon="sword" id="pInv"><span>Ekwipunek</span></button><button id="tdHandle" aria-label="Pokaż lub schowaj pasek" aria-expanded="false"><i></i></button></div></div>\n    <div id="rotate" hidden><b>Obróć telefon</b><span>Gra działa w poziomie</span></div><div id="loading"><b>NISKI KRÓL</b><span>Rzeźbienie jaskini...</span><i><u id="loadBar"></u></i></div>\n    <!-- Kreator map -->')
     m=rep(m,'        <button class="stone-btn menu-btn" data-icon="map" id="btnBackEdit"','        <button class="stone-btn menu-btn" data-icon="redo" id="pRestart"><span>Restart</span></button>\n        <button class="stone-btn menu-btn" data-icon="map" id="btnBackEdit"')
     row=lambda n,i:f'        <div class="setting-item"><span>{n}</span><button class="stone-btn" id="{i}"></button></div>\n'
     k=m.index('        <div class="setting-item">'); m=m[:k]+row('Przyciski na ekranie:','optAlpha')+row('Wielkość przycisków:','optSize')+row('Drążek:','optLefty')+row('Jakość grafiki:','optQ')+m[k:]

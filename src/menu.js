@@ -37,7 +37,7 @@ function frameURL(key, fill, edge, hi, lo, gold) {
 function drawLogo() {
   const cv = document.getElementById("logoCanvas"); if (!cv) return; const g = cv.getContext("2d"), w = cv.width, h = cv.height; g.clearRect(0, 0, w, h);
   const t = drawLogo.t || (drawLogo.t = (() => {
-    const c = mkC(w, h), q = c.getContext("2d"); q.font = "900 40px Georgia, 'Times New Roman', serif"; q.textAlign = "center"; q.fillStyle = "#fff"; q.fillText("WYSOKI KRÓL", w / 2, 68, w - 30);
+    const c = mkC(w, h), q = c.getContext("2d"); q.font = "900 40px Georgia, 'Times New Roman', serif"; q.textAlign = "center"; q.fillStyle = "#fff"; q.fillText("NISKI KRÓL", w / 2, 68, w - 30);
     const im = q.getImageData(0, 0, w, h), d = im.data, r = rng(5), G = ["#fff3c4", "#ffe27a", "#e8a92e", "#b87a22", "#7c4c18"].map(hexRGB);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] < 110) { d[i + 3] = 0; continue; } const k = G[clamp(Math.floor((y - 36 + (BAYER[(x & 3) + (y & 3) * 4] / 16 - 0.5) * 5) / 7), 0, 4)]; d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = 255; }
     q.putImageData(im, 0, 0); q.globalCompositeOperation = "source-atop"; for (let k = 0; k < 9; k++) { let x = 20 + r() * (w - 40), y = 36; for (; y < 70; y++) { R(q, "#5a3412", x, y); x += (r() - 0.5) * 2.2; if (r() < 0.06) break; } } q.globalCompositeOperation = "source-over";
