@@ -1,5 +1,5 @@
 // ============================================================
-//  NISKI KRÓL: PIEŚŃ PODZIEMI
+//  WYSOKI KRÓL: PIEŚŃ PODZIEMI
 //  1. Stan gry   2. Dźwięk   3. Sprite'y   4. Tło i teren
 //  5. Budowa poziomu   6. Logika   7. Rysowanie   8. Interfejs
 // ============================================================

@@ -2,7 +2,7 @@
 // ---------- WYGLĄD: skiny króla i motywy kolorystyczne ----------
 // c: płaszcz [cień, ciemny, średni, jasny, fałda, pasek], f: kołnierz, k: zmiany kolorów głowy, hat: dodatek
 const SKINS = [
-  { id: "krol",   name: "Niski Król",       cost: 0,   info: "Klasyczny" },
+  { id: "krol",   name: "Wysoki Król",      cost: 0,   info: "Klasyczny" },
   { id: "mikolaj", name: "Świąteczny Król", cost: 0,   info: "Prezent na święta", c: ["#6b0f1a", "#a01a26", "#cf2a34", "#ee5a55", "#7a1220", "#f3f6fb"], f: ["#ffffff", "#cfd8e6"], k: { h: "#7a1220", H: "#b3202c", w: "#dfe6f2", W: "#ffffff", d: "#3a2320" }, hat: "santa" },
   { id: "zima",   name: "Król Zimy",        cost: 30,  info: "Korona z lodu", c: ["#1c3556", "#2c5a8a", "#4a8dc0", "#9ad4f2", "#1f3f66", "#e6f8ff"], f: ["#f4fbff", "#b5d4ea"], k: { y: "#7cc8ee", Y: "#e6faff", o: "#3a7aa8", r: "#ffffff", h: "#23446c", H: "#4878a8", e: "#c9f6ff" } },
   { id: "las",    name: "Strażnik Lasu",    cost: 40,  info: "Rogi jelenia", c: ["#1b3322", "#2c5634", "#47803f", "#84b457", "#1f3c27", "#a5803f"], f: ["#8a6a44", "#5d4529"], k: { h: "#22402a", H: "#3f6e3c", w: "#8a7350", W: "#b89a6c", e: "#d9ff8a" }, hat: "antler" },
