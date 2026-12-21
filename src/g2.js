@@ -52,7 +52,17 @@ function bgLayer(theme, n) {                        // warstwy groty: 0 najdalej
   if (n < 3) for (let k = 0; k < [10, 9, 5][n]; k++) {
     const x = Math.floor(r() * BGW), y = Math.round(bot[x]); if (y < 110 || y > 262 || x < 12 || x > BGW - 12) continue; const R2 = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(a | 0, b | 0, w, h); }, C = a => `rgba(${T.glowRGB},${a})`;
     if (theme === "void") {
-      [[-7, 0.55], [6, 0.65], [0, 1]].forEach(([o, s]) => { const yy = Math.round(bot[clamp(x + o, 0, BGW - 1)]), sh = Math.round((8 + n * 4) * s), cw = Math.round((7 + n * 3) * s); R2("rgba(125,115,175,0.45)", x + o - 1, yy - sh, s > 0.8 ? 3 : 2, sh); R2(C(0.7), x + o - cw + 1, yy - sh, cw * 2 - 2, 2); R2("rgba(18,13,38,0.92)", x + o - cw, yy - sh - 2, cw * 2, 3); R2("rgba(220,208,255,0.65)", x + o - cw + 1, yy - sh - 3, cw * 2 - 2, 1); if (s > 0.7) { R2("rgba(255,255,255,0.8)", x + o - 3, yy - sh - 2, 2, 1); R2("rgba(255,255,255,0.7)", x + o + 2, yy - sh - 1, 1, 1); } });
+      const HU = [["125,95,230", "205,180", "255", "18,13,38"], ["235,105,205", "255,190", "238", "38,12,32"], ["80,205,240", "180,245", "255", "8,26,40"], ["110,130,245", "185,200", "255", "14,18,44"]], base = (r() * 4) | 0;
+      [[-9, 0.5], [7, 0.62], [0, 1], [-3, 0.4]].forEach(([o, s], j) => {
+        const hu = HU[r() < 0.6 ? base : (r() * 4) | 0], yy = Math.round(bot[clamp(x + o, 0, BGW - 1)]), sh = Math.round((8 + n * 4) * s * (0.85 + r() * 0.3)), cw = Math.max(3, Math.round((7 + n * 3) * s * (0.85 + r() * 0.3))), ch = Math.max(3, Math.round(cw * 0.62)), by = yy - sh, lean = Math.round((r() - 0.5) * 3), cx = x + o + lean;
+        const hl = `rgba(${hu[1]},${hu[2]},`, rim = c => `rgba(${hu[0]},${c})`, dk = c => `rgba(${hu[3]},${c})`;
+        const gl = g.createRadialGradient(cx, by - ch * 0.4, 1, cx, by - ch * 0.4, cw * 2.4); gl.addColorStop(0, rim(0.22)); gl.addColorStop(1, rim(0)); g.fillStyle = gl; g.fillRect(cx - cw * 2.4, by - ch - cw * 2, cw * 4.8, cw * 4.8);   // poświata kapelusza
+        for (let i = 0; i < sh; i++) { const t = i / sh, sx = cx - Math.round(lean * t); R2(rim(0.38), sx - 1, by + i, 3, 1); R2(hl + "0.55)", sx - 1, by + i, 1, 1); R2(dk(0.5), sx + 1, by + i, 1, 1); }   // trzon z krawędzią światła i cieniem
+        for (let dy = 0; dy < ch; dy++) { const hw = Math.round(cw * Math.sqrt(1 - Math.pow(dy / ch, 2))); if (hw < 1) continue; const yq = by - dy; R2(dk(0.93), cx - hw, yq, hw * 2, 1); R2(hl + "0.7)", cx - hw, yq, 1 + (dy < 2), 1); R2(rim(0.8), cx + hw - 1 - (dy < 2), yq, 1 + (dy < 2), 1); if (dy > ch * 0.55 && hw > 2) R2(rim(0.35), cx - hw + 2, yq, hw * 2 - 4, 1); }   // kopuła z przegrodą tonalną
+        R2(hl + "0.8)", cx - Math.round(cw * 0.55), by - ch, Math.max(2, Math.round(cw * 1.1)), 1);
+        R2(rim(0.85), cx - cw + 1, by, cw * 2 - 2, 2); for (let q = -cw + 2; q < cw - 1; q += 2) R2(dk(0.8), cx + q, by + 1, 1, 1);   // blaszki pod kapeluszem
+        if (s > 0.55) [[-0.4, 0.55], [0.05, 0.8], [0.4, 0.5]].forEach(([ox, oy], q) => R2(q % 2 ? hl + "0.85)" : "rgba(255,255,255,0.8)", cx + ox * cw, by - oy * ch, q === 1 ? 2 : 1, 1));
+      });
     } else if (k % 2) [[0, 1], [4, 0.65], [-4, 0.5]].forEach(([o, s]) => { const h = (8 + n * 4) * s; for (let i = 0; i < h; i++) { const w = Math.max(1, Math.round(4 * s * (1 - i / h))); R2(C(0.28), x + o + o * i * 0.06, y + 2 - i, w, 1); R2(C(0.6), x + o + o * i * 0.06, y + 2 - i, 1, 1); } });
     else [[0, 5], [5, 3], [-6, 4], [9, 2]].forEach(([o, h]) => { const yy = Math.round(bot[clamp(x + o, 0, BGW - 1)]); R2(C(0.25), x + o, yy - h, 1, h); R2(C(0.6), x + o - 2, yy - h, 5, 1); R2(C(0.85), x + o - 1, yy - h - 1, 3, 1); });
   }
@@ -162,7 +172,7 @@ function growPlants(x0, x1, y, seed, small) {       // kępy zamiast równego tr
   for (let x = x0 + 8; x < x1 - 8; x += (vd ? 13 : 17) + r() * (vd ? 30 : 42)) {
     const k = r(), v = (parkour ? themeAt(x) : TH) === THEMES.void; const o = { x: Math.round(x), y, ph: r() * 6, b: 0, v: 0, seed: r() };
     if (v) {
-      if (k < 0.36) plants.push({ ...o, t: "vshroom", v0: (r() * 4) | 0, h: 16 + r() * 10, front: r() < 0.25 });
+      if (k < 0.36) plants.push({ ...o, t: "vshroom", v0: (r() * 8) | 0, h: 16 + r() * 10, front: r() < 0.25 });
       else if (k < 0.66) plants.push({ ...o, t: "shroom", h: 5 + r() * 7 });
       else if (k < 0.82) plants.push({ ...o, t: "bell", h: 13 + r() * 12 });
       else if (k < 0.93) plants.push({ ...o, t: "fern", h: 10 + r() * 8 });
