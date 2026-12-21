@@ -149,7 +149,7 @@ function update() {
   if (player.atkTimer > 0) atk = player.pogoMode ? { x: player.x - 6, y: player.y + 18, w: 24, h: 20 } : player.facing > 0 ? { x: player.x + 8, y: player.y - 3, w: reach + 2, h: 28 } : { x: player.x + 2 - reach, y: player.y - 3, w: reach + 2, h: 28 };
   const dmg = (sword.dmg + (state.swordLevel - 1)) * (player.combo === 3 && state.skills.fury && !player.pogoMode ? 2 : 1) * (player.pogoMode && state.skills.pogoPlus ? 1.5 : 1) + (player.combo === 3 ? 2 : 0);
   if (atk) for (const p of plants) {                 // koszenie trawy mieczem
-    if (!p.cut && p.t !== "shroom" && p.x > atk.x && p.x < atk.x + atk.w && p.y > atk.y && p.y - p.h < atk.y + atk.h) { p.cut = true; spawnParticles(p.x, p.y - p.h * 0.6, p.t === "bell" ? TH.glow : TH.moss[2], p.t === "blade" ? 1 : 5, 1.8, { g: 0.04 }); p.h = Math.min(p.h, 3); }
+    if (!p.cut && p.t !== "shroom" && p.t !== "vshroom" && p.x > atk.x && p.x < atk.x + atk.w && p.y > atk.y && p.y - p.h < atk.y + atk.h) { p.cut = true; spawnParticles(p.x, p.y - p.h * 0.6, p.t === "bell" ? TH.glow : TH.moss[2], p.t === "blade" ? 1 : 5, 1.8, { g: 0.04 }); p.h = Math.min(p.h, 3); }
   }
   for (let i = waves.length - 1; i >= 0; i--) { waves[i].x += waves[i].vx; if (--waves[i].life <= 0) waves.splice(i, 1); }
 
@@ -232,7 +232,7 @@ function ambient() {
     p.v = (p.v + f) * 0.88; p.b = clamp(p.b + p.v, -7, 7);
   }
   for (const f of fogClouds) { f.x += f.speed; if (f.x > W + 260) f.x = 0; }
-  for (const m of motes) { const t = lvl.theme; m.x += Math.sin(time * 0.01 + m.ph) * 0.25 + (t === "blue" ? -0.2 : 0.06); m.y += t === "blue" ? 0.22 * m.z : t === "red" ? -0.42 * m.z : Math.cos(time * 0.013 + m.ph) * 0.16; if (m.y < -4) m.y = H; if (m.y > H + 4) m.y = -2; }
+  for (const m of motes) { const t = themeName(); m.x += Math.sin(time * 0.01 + m.ph) * 0.25 + (t === "blue" ? -0.2 : 0.06); m.y += t === "blue" ? 0.22 * m.z : t === "red" ? -0.42 * m.z : t === "void" ? -0.22 * m.z : Math.cos(time * 0.013 + m.ph) * 0.16; if (m.y < -4) m.y = H; if (m.y > H + 4) m.y = -2; }
   if (state.settings.weather && lvl.rain) {
     for (const d of rainDrops) { d.x -= 1.2; d.y += d.speed; if (d.y > d.gy) { if (!paused && d.z > 0.4) particles.push({ x: camX + d.x, y: d.gy, vx: (Math.random() - 0.5) * 1.2, vy: -0.8, life: 7, color: "#9cc4ee", size: 1, g: 0.12 }); d.y = -8; d.x = Math.random() * (W + 60); } }
     if (!paused && Math.random() < 0.0009) { flash = 1; setTimeout(() => play("thunder"), 350); }

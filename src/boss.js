@@ -81,6 +81,22 @@ const BOSS_ART = {
     for (let k = 0; k < 12; k++) R(g, k % 3 ? "#b9b2cf" : "#e9e4f4", 47 + k * 0.7, 29 + b, 1, 5 + Math.sin(k * 1.2) * 3 + (k % 4));
     R(g, G[0], 38, 9 + b, 21, 4); R(g, G[1], 38, 9 + b, 21, 2); [[38, 9], [43, 6], [48, 13], [53, 4], [57, 10]].forEach(([x, h]) => { for (let i = 0; i < h; i++) R(g, i > h - 3 ? G[2] : G[1], x + (i > h * 0.6 ? 0 : 0), 8 + b - i, Math.max(1, 3 - i * 0.2) | 0, 1); }); R(g, "#c9a2ff", 47, 10 + b, 3, 2); line(g, S[0], 52, 4 + b, 54, 12 + b);
     const hx = p ? 66 : 64, hy = p ? 30 : 52 + b; line(g, S[2], 59, 37 + b, hx, hy, 4); if (p) { line(g, "#07050c", 64, 32, 46, -2, 6); line(g, "#b9a2e6", 65, 32, 48, -2, 3); line(g, "#fff", 65, 30, 48, -2); } else { line(g, "#07050c", 64, 50 + b, 88, 80, 6); line(g, "#b9a2e6", 66, 50 + b, 89, 79, 3); line(g, "#fff", 67, 50 + b, 89, 78); } line(g, G[1], hx - 4, hy + (p ? 2 : -3), hx + 5, hy + (p ? -2 : 4), 2);
+  },
+  "Błyskomór"(g, a, p) {                             // grzybowy władca pustki: gwiezdny kapelusz, świecące blaszki i kostur zarodników
+    const b = Math.round(Math.sin(a) * 1.5), s = p ? 0 : Math.round(Math.sin(a) * 2.5), S = ["#120d24", "#241a45", "#483580", "#8e79cc"], G = ["#b9a0ff", "#efe8ff"];
+    line(g, S[1], 42, 60, 40 - s, 80, 5); line(g, S[2], 53, 60, 55 + s, 80, 5); R(g, S[3], 38 - s, 79, 8, 3); R(g, S[3], 53 + s, 79, 8, 3);
+    for (let y = 0; y < 32; y++) { const q = y / 31, w = 8 + q * 9; for (let x = -w; x < w; x++) if (y < 25 || ((x * 5 + 80 | 0) % 6) > y - 26) R(g, S[x < -w * 0.35 ? 0 : x < w * 0.35 ? 1 : 2], 48 + x + Math.sin(y * 0.2 + a) * q * 2, 36 + y + b); }
+    for (let k = -2; k <= 2; k++) line(g, G[0], 48 + k * 2, 40 + b, 48 + k * 5, 62 + b, 1);
+    blob(g, "#070510", 50, 33 + b, 9, 8); R(g, "#ffffff", 48, 31 + b, 3, 3); R(g, "#ffffff", 54, 31 + b, 3, 3); R(g, G[0], 51, 28 + b, 2, 2);
+    // świecące blaszki i szeroki obsydianowy kapelusz w gwiazdy
+    blob(g, G[0], 48, 25 + b, 24, 5.5); blob(g, G[1], 48, 25 + b, 16, 3);
+    for (let k = -6; k <= 6; k++) line(g, S[0], 48 + k * 3.6, 24 + b, 48 + k * 1.4, 28 + b, 1);
+    for (let dy = -14; dy <= 0; dy++) { const t = 1 - Math.pow(dy / 14.5, 2); if (t <= 0) continue; const hw = Math.round(25 * Math.sqrt(t)); R(g, dy < -7 ? S[1] : S[0], 48 - hw, 24 + dy + b, hw * 2, 1); R(g, "#dfd4ff", 48 - hw, 24 + dy + b, 2, 1); R(g, S[2], 48 + hw - 2, 24 + dy + b, 2, 1); }
+    R(g, "#dfd4ff", 38, 10 + b, 20, 1);
+    [[34, 19, 3], [42, 14, 3], [52, 13, 2], [61, 18, 3], [47, 19, 2], [38, 21, 2], [56, 21, 2]].forEach(([x, y, w], i) => R(g, i % 2 ? "#dfd4ff" : "#ffffff", x, y + b, w, 2));
+    // ręka i kostur zarodników pustki
+    const sx = p ? 72 : 68, sy = p ? 12 : 28 + b; line(g, S[2], 57, 42 + b, sx - 2, sy + 16, 4); line(g, "#6e6494", sx, sy + 4, sx - (p ? 4 : 0), 80, 3);
+    blob(g, S[2], sx, sy, 6, 6); blob(g, G[0], sx, sy, 4.2, 4.2); blob(g, "#ffffff", sx, sy, 2 + p, 2 + p);
   }
 };
 const bossCache = {};
@@ -96,6 +112,7 @@ const BOSS = {
   "Szronogrom":    { w: 54, h: 42, sp: 0.6,  light: "170,235,255", moves: ["spikes", "ram", "shards"] },
   "Nićmora":       { w: 46, h: 40, sp: 1.35, light: "220,130,255", moves: ["webs", "ceiling", "brood"] },
   "Topielnik":     { w: 28, h: 48, sp: 0.9,  light: "120,255,230", moves: ["orbs", "dive", "tide"], fly: true },
+  "Błyskomór":     { w: 34, h: 54, sp: 0.95, light: "195,155,255", moves: ["spores", "myc", "bounce"] },
   "Popiołomir":    { w: 30, h: 58, sp: 1.0,  light: "255,140,70",  moves: ["ring", "axe", "blasts"] },
   "Wszebór Pusty": { w: 26, h: 60, sp: 1.1,  light: "190,130,255", moves: ["combo", "swords", "blink", "void"] }
 };
@@ -132,6 +149,10 @@ const BOSS_MOVES = {
   ring(b, t) { b.pose = t < 52 ? 1 : 0; if (t === 28 || t === 48 || (b.rage && t === 68)) { const n = b.rage ? 14 : 11; for (let k = 0; k < n; k++) { const a = k / n * 6.283 + t * 0.1; shots.push({ kind: "ember", x: b.x + b.w / 2, y: b.y + 24, vx: Math.cos(a) * 1.9, vy: Math.sin(a) * 1.9, g: 0, r: 3, life: 130 }); } play("erupt"); addShake(3); } return t > 120; },
   axe(b, t, P) { if (t < 30) { b.pose = 1; face(b, P); if (Math.abs(P.x - P.c) > 46) b.x += b.dir * 1.6; return; } b.pose = 0; if (t === 30) { hazard(P.c + b.dir * 36, 66, 46, 1, 12, "slash"); hazards[hazards.length - 1].dir = b.dir; shots.push({ kind: "crescent", col: "#ff9a5c", x: P.c + b.dir * 30, y: 206, vx: b.dir * 4.3, vy: 0, g: 0, r: 8, life: 70 }); } if (b.rage && t === 52) { b.k = 1; hazard(P.c + b.dir * 60, 26, 56, 18, 20, "lava"); } return t > 94; },
   blasts(b, t, P) { b.pose = t < 64 ? 1 : 0; if (t % 17 === 12 && t < (b.rage ? 98 : 64)) hazard(clamp(P.x + P.v * 10, A0(), A1()), 34, 54, 32, 18, "lava"); return t > 130; },
+  // --- Błyskomór ---
+  spores(b, t, P) { b.pose = t < 68 ? 1 : 0; if (t % 15 === 14 && t < (b.rage ? 80 : 52)) { face(b, P); const k = (t / 15 | 0) - 1; shots.push({ kind: "void", x: P.c + b.dir * 20, y: b.y + 12, vx: b.dir * 1.5, vy: -1.4 + k * 0.45, home: 0.036, g: 0, r: 4, life: 190 }); spawnParticles(P.c + b.dir * 20, b.y + 12, "#dfd4ff", 8, 2, { glow: 1, g: 0 }); play("orb"); } return t > 118; },
+  myc(b, t, P) { b.pose = t < 62 ? 1 : 0; if (t % 16 === 12 && t < (b.rage ? 96 : 64)) hazard(clamp(P.x + P.v * 11, A0(), A1()), 24, 48, 26, 24, "myc"); return t > 122; },
+  bounce(b, t, P) { if (t < 24) { b.pose = 1; face(b, P); return; } if (t === 24) { b.vy = -6.0; b.vx = clamp((P.x - P.c) / 44, -3.5, 3.5); play("spring"); } if (t > 26 && b.ground) { b.vx = 0; b.pose = 0; if (!b.k) { b.k = 1; quake(b, 2.6, 52); for (const k of [-1.8, -0.7, 0.7, 1.8]) shots.push({ kind: "void", x: P.c, y: b.y + 20, vx: k, vy: -3.5 - Math.abs(k) * 0.2, g: 0.13, r: 4, life: 130 }); if (b.rage) { b.k = 2; setTimeoutTicks(b, 16, () => { if (!b.dead) { b.vy = -5.4; b.vx = clamp((player.x + 6 - (b.x + b.w / 2)) / 40, -3.4, 3.4); b.k = 3; play("spring"); } }); } } else if (b.k === 3) { b.k = 4; quake(b, 3.1, 54); } return t > (b.rage ? 142 : 104); } },
   // --- Wszebór Pusty ---
   combo(b, t, P) { const k = Math.floor(t / 34), q = t % 34, n = b.rage ? 4 : 3; if (k >= n) { b.vx = 0; b.pose = 0; return t > n * 34 + 44; } if (q < 15) { b.pose = 1; b.vx = 0; face(b, P); } else if (q === 15) { b.vx = b.dir * 4.8; b.pose = 0; hazard(P.c + b.dir * 34, 56, 52, 1, 10, "slash"); hazards[hazards.length - 1].dir = b.dir; if (k === n - 1) shots.push({ kind: "crescent", col: "#c9a2ff", x: P.c + b.dir * 26, y: 206, vx: b.dir * 4.4, vy: 0, g: 0, r: 8, life: 75 }); } else if (q > 25) b.vx = 0; },
   swords(b, t, P) { b.pose = t < 60 ? 1 : 0; if (t === 24 || (b.rage && t === 70)) { const safe = P.x + (Math.random() - 0.5) * 120; for (let x = A0() + 6; x < A1(); x += 24) if (Math.abs(x - clamp(safe, A0() + 30, A1() - 30)) > 30) shots.push({ kind: "spear", x, y: 0, vx: 0, vy: 7, g: 0, r: 4, life: 90, wait: 44 }); play("blink"); } return t > 132; },

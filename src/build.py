@@ -1,11 +1,12 @@
-import re
+import os, re
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 def rep0(s,a,b):
     assert s.count(a)==1,a; return s.replace(a,b)
-o=open('src/graPawl.html',encoding='utf-8').read()
+o=open('graPawl.html',encoding='utf-8').read()
 def cut(a,b): i=o.index(a); return o[i:o.index(b,i)]
-js=''.join(open('src/'+f,encoding='utf-8').read() for f in ('g1.js','g2.js','level.js','g3.js','foes.js','boss.js','gfx.js','g4.js','looks.js','editor.js','fast.js','touch.js'))
+js=''.join(open(f,encoding='utf-8').read() for f in ('g1.js','g2.js','level.js','g3.js','foes.js','boss.js','gfx.js','g4.js','looks.js','editor.js','fast.js','touch.js'))
 js=js.replace('@@LEVELS@@',cut('const LEVELS','const state =').strip()).replace('@@STATE@@',cut('const state =','try {').strip())
-for a,(n,t) in {"Strażnik Mchu": ["Mszarnik", "Zarośnięty Stróż"], "Władca Magmy": ["Ignaroth", "Serce Żużlu"], "Rycerz Deszczu": ["Lamentor", "Rycerz Wiecznej Ulewy"], "Kryształowy Goliat": ["Szronogrom", "Kryształowy Kolos"], "Matka Pająków": ["Nićmora", "Matka Tkaczy"], "Widmo Głębin": ["Topielnik", "Szept z Głębin"], "Popielny Tyran": ["Popiołomir", "Tyran Zgliszcz"], "Pradawny Król": ["Wszebór Pusty", "Pierwszy Król Podziemi"]}.items(): js=rep0(js,'bossName: "'+a+'"','bossName: "'+n+'", bossTitle: "'+t+'"')
+for a,(n,t) in {"Strażnik Mchu": ["Mszarnik", "Zarośnięty Stróż"], "Władca Magmy": ["Ignaroth", "Serce Żużlu"], "Rycerz Deszczu": ["Lamentor", "Rycerz Wiecznej Ulewy"], "Kryształowy Goliat": ["Szronogrom", "Kryształowy Kolos"], "Matka Pająków": ["Nićmora", "Matka Tkaczy"], "Widmo Głębin": ["Topielnik", "Szept z Głębin"], "Władca Grzybni": ["Błyskomór", "Władca Gwiezdnej Grzybni"], "Popielny Tyran": ["Popiołomir", "Tyran Zgliszcz"], "Pradawny Król": ["Wszebór Pusty", "Pierwszy Król Podziemi"]}.items(): js=rep0(js,'bossName: "'+a+'"','bossName: "'+n+'", bossTitle: "'+t+'"')
 ui=cut('function updateUI()','populateLevelSelect();\ninitLevel(state.levelIdx);\nfunction loop')
 def rep(s,a,b):
     assert s.count(a)==1,(s.count(a),a); return s.replace(a,b)
@@ -195,7 +196,7 @@ a=h.index('    <!-- Menu Startowe PC -->'); b=h.index('    <!-- Okno Ustawień -
     </div>
 
 '''+h[b:]
-h=rep(h,'<div class="stat-pill"><span>POZIOM:</span><strong id="uiLevel">1/15</strong></div>','<div class="stat-pill"><span>ROZDZIAŁ</span><strong id="uiLevel">1/15</strong></div><div class="stat-pill"><strong id="uiName"></strong></div><div class="stat-pill"><strong id="uiDiff"></strong></div>')
+h=rep(h,'<div class="stat-pill"><span>POZIOM:</span><strong id="uiLevel">1/18</strong></div>','<div class="stat-pill"><span>ROZDZIAŁ</span><strong id="uiLevel">1/18</strong></div><div class="stat-pill"><strong id="uiName"></strong></div><div class="stat-pill"><strong id="uiDiff"></strong></div>')
 h=h.replace('<div class="stat-pill"><span>MASKI:','<div class="stat-pill" hidden><span>MASKI:').replace('<div class="stat-pill"><span>DUSZA:','<div class="stat-pill" hidden><span>DUSZA:').replace('<div class="stat-pill"><span>MONETY:','<div class="stat-pill" hidden><span>MONETY:')
 h=rep(h,'    <canvas id="gameCanvas" width="480" height="270"></canvas>','    <canvas id="gameCanvas" width="480" height="270"></canvas>\n    <div id="debugHud" hidden></div>')
 h=rep(h,'          <button class="stone-btn" id="optSfx">Włączone</button>\n        </div>','          <button class="stone-btn" id="optSfx">Włączone</button>\n        </div>\n        <div class="setting-item">\n          <span>Panel debug [F3]:</span>\n          <button class="stone-btn" id="optDebug">Wyłączone</button>\n        </div>')

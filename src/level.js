@@ -16,7 +16,7 @@ let lvlSeed = 1, parkour = null, springs = [], runT = 0;
 const curL = () => custom ? customLvl(custom.map) : parkour || LEVELS[state.levelIdx];
 function newRun(idx) { lvlSeed = 1 + Math.floor(Math.random() * 99999); parkour = null; custom = null; splats = []; dim = 0; initLevel(idx); }
 function startParkour(idx) {                         // przejście między krainami po co trzecim rozdziale
-  const a = LEVELS[idx], b = LEVELS[idx + 1], N = { green: "Mchy", red: "Żar", blue: "Głębiny" };
+  const a = LEVELS[idx], b = LEVELS[idx + 1], N = { green: "Mchy", red: "Żar", blue: "Głębiny", void: "Pustka" };
   lvlSeed = 1 + Math.floor(Math.random() * 99999); parkour = { name: "Przeprawa. " + N[a.theme] + " → " + N[b.theme], theme: a.theme, theme2: b.theme, rain: false, length: 2300, boss: false, parkour: true }; splats = []; dim = 0; initLevel(idx);
 }
 const hasParkour = idx => idx % 3 === 2 && idx + 1 < LEVELS.length;
@@ -28,15 +28,15 @@ function addSlab(x, y, w, r, o = {}) { const p = { kind: "slab", x, y, w, h: 14,
 const addCoin = (x, y) => coinsList.push({ x, y, vy: 0, collected: false });
 
 function genLevel(r, lvl, idx) {
-  let cx = 0, seg = 0, gy = GROUND_BASE, last = ""; const end = gateX - 150, d = diff();
+  let cx = 0, seg = 0, gy = GROUND_BASE, last = ""; const end = gateX - 150, d = diff(), vd = lvl.theme === "void";
   while (cx < end - 40) {
     const sx = cx; let w = seg === 0 ? 205 : 150 + Math.floor(r() * 150); if (sx + w > end - 40) { w = end - sx; }
     const inside = sx + w < end - 30, lower = gy > 244; if (!inside) gy = GROUND_BASE;
     platforms.push({ kind: "ground", x: sx, y: gy, w, h: H - gy + 12, seed: r() * 9999 | 0 }); growPlants(sx + 3, sx + w - 3, gy, r() * 99);
     const sawX = seg > 0 && inside && w > 190 && r() < 0.5 ? sx + w * (0.4 + r() * 0.2) : 0;
     if (sawX) saws.push({ x: sawX, bx: sawX, rx: d >= 4 && r() < 0.5 ? Math.min(w * 0.25, 20 + d * 3) : 0, sp: 0.018 + Math.min(0.02, d * 0.0012), y: gy - 8, r: 11, angle: 0 });
-    if (seg > 0 && inside && r() < 0.8) {            // półka z monetami, czasem wysoka i z grzybem-trampoliną
-      const high = r() < 0.35, pw = 62 + Math.floor(r() * 46), px = sx + 20 + r() * Math.max(1, w - pw - 40), py = gy - (high ? 84 : 50) - Math.floor(r() * 4);
+    if (seg > 0 && inside && r() < (vd ? 0.9 : 0.8)) {            // półka z monetami, w Pustce częściej wysoka z grzybem-trampoliną
+      const high = r() < (vd ? 0.58 : 0.35), pw = 62 + Math.floor(r() * 46), px = sx + 20 + r() * Math.max(1, w - pw - 40), py = gy - (high ? 84 : 50) - Math.floor(r() * 4);
       addSlab(px, py, pw, r); for (let mx = px + 8; mx < px + pw - 6; mx += 16) addCoin(mx, py - 10);
       if (high) { const bx = px - 26 > sx + 10 ? px - 26 : px + pw + 14; if (bx < sx + w - 155 && Math.abs(bx - sawX) > 30) springs.push({ x: bx, y: gy, s: 0 }); }
     }
@@ -50,12 +50,13 @@ function genLevel(r, lvl, idx) {
     }
     // przejście dalej: losowe, ale nigdy dwa takie same pod rząd
     if (inside) {
-      let t = seg === 0 ? "stone" : pick(r, ["stone", "rope", "lift", "gap", "gap", "step"].filter(q => q !== last)); let gap = { stone: 92, rope: 110 + Math.floor(r() * 4) * 8, lift: 96, gap: 24 + Math.floor(r() * 26), step: 22 }[t], ny = gy;
-      if (t === "gap" || t === "step" || t === "lift") ny = clamp(gy + pick(r, [-28, -14, 0, 14, 28]), 210, 252);
+      let t = seg === 0 ? "stone" : pick(r, (vd ? ["stone", "rope", "lift", "gap", "mushGap", "step"] : ["stone", "rope", "lift", "gap", "gap", "step"]).filter(q => q !== last)); let gap = { stone: 92, rope: 110 + Math.floor(r() * 4) * 8, lift: 96, gap: 24 + Math.floor(r() * 26), mushGap: 108, step: 22 }[t], ny = gy;
+      if (t === "gap" || t === "step" || t === "lift" || t === "mushGap") ny = clamp(gy + pick(r, [-28, -14, 0, 14, 28]), 210, 252);
       if (sx + w + gap > end - 20) { gap = 0; ny = GROUND_BASE; t = ""; }
       if (t === "stone") { const b = { kind: "stone", x: sx + w - 2, y: gy, w: gap + 4, h: 8, seed: r() * 999 | 0 }; platforms.push(b); bridges.push(b); }
       if (t === "rope") { const b = { kind: "rope", x: sx + w - 2, y: gy, w: gap + 4, h: 4, sag: 12, dip: 0, dipX: 0 }; platforms.push(b); bridges.push(b); for (let k = 1; k < 6; k++) { const mx = b.x + b.w * k / 6; addCoin(mx, surf(b, mx) - 13 - Math.sin(k / 6 * Math.PI) * 18); } }
       if (t === "lift") { const ly = gy - 6; movingPlatforms.push({ kind: "lift", w: 50, h: 11, seed: r() * 999 | 0, startX: sx + w + 23, startY: ly, x: 0, y: ly, rangeX: 30, rangeY: r() < 0.5 ? 6 : 18, speed: 0.025 + Math.min(0.02, d * 0.0015), phase: r() * 6 }); }
+      if (t === "mushGap") { const mx = sx + w + 36, my = Math.max(gy, ny) - 4; addSlab(mx, my, 36, r); springs.push({ x: mx + 18, y: my, s: 0 }); for (let k = 0; k < 3; k++) addCoin(mx + 18 + (k - 1) * 18, my - 52 - (k === 1 ? 14 : 0)); }
       last = t; cx = sx + w + gap; gy = ny;
     } else cx = sx + w;
     seg++;
@@ -65,15 +66,16 @@ function genLevel(r, lvl, idx) {
 
 // Tor przeszkód: skoki, kruszące się półki, windy, grzyby-trampoliny i piły do odbijania (pogo)
 function genParkour(r, lvl, idx) {
-  const hard = Math.min(1, idx / 12), end = gateX - 130; let x = 190, y = 200, last = ""; TH = themeAt(0);
+  const hard = Math.min(1, idx / 12), end = gateX - 130, hasV = lvl.theme === "void" || lvl.theme2 === "void"; let x = 190, y = 200, last = ""; TH = themeAt(0);
   platforms.push({ kind: "ground", x: 0, y: GROUND_BASE, w: 190, h: 58, seed: lvlSeed % 999, safe: true }); growPlants(3, 187, GROUND_BASE, 5); y = GROUND_BASE;
   const ny = (dy, lo = 112, hi = 212) => y = clamp(y + dy, lo, hi), J = () => 34 + Math.floor(r() * (12 + hard * 8));
   while (x < end - 330) {
-    const t = pick(r, ["hop", "crumble", "lift", "spring", "pogo"].filter(q => q !== last)); last = t;
+    const t = pick(r, (hasV ? ["hop", "crumble", "lift", "spring", "pogo", "mush", "mush"] : ["hop", "crumble", "lift", "spring", "pogo"]).filter(q => q !== last)); last = t;
     if (t === "hop") for (let k = 0; k < 3 + (r() < 0.5 ? 1 : 0); k++) { x += J() + 4; ny(pick(r, [-24, -18, -10, 10, 20, 28])); const w = 36 + r() * 14 | 0; addSlab(x, y, w, r); if (k % 2) addCoin(x + w / 2, y - 12); if (hard > 0.3 && k === 1 && r() < 0.5) saws.push({ x: x + w + 20, bx: x + w + 20, rx: 0, sp: 0, y: y + 34, r: 11, angle: 0, hang: true }); x += w; }
     if (t === "crumble") for (let k = 0; k < 4; k++) { x += J(); ny(pick(r, [-16, -8, 0, 8, 16])); addSlab(x, y, 36, r, { kind: "crumble", cr: 0 }); addCoin(x + 18, y - 12); x += 36; }
     if (t === "lift") { const v = r() < 0.5; ny(0, 140, 200); movingPlatforms.push({ kind: "lift", w: 50, h: 11, seed: r() * 999 | 0, startX: x + (v ? 48 : 60), startY: y - 6, x: 0, y, rangeX: v ? 6 : 38, rangeY: v ? 34 : 4, speed: 0.024 + hard * 0.008, phase: r() * 6 }); addCoin(x + 87, y - 50); addCoin(x + 75, y - 44); addCoin(x + 99, y - 44); x += 150; }
     if (t === "spring") { x += 34; ny(30, 186, 212); addSlab(x, y, 52, r); springs.push({ x: x + 34, y, s: 0 }); for (let k = 0; k < 4; k++) addCoin(x + 44 + k * 9, y - 46 - k * 14); x += 52 + 30; y = Math.max(112, y - 78); addSlab(x, y, 48, r); x += 48; }
+    if (t === "mush") { const cnt = 2 + (hard > 0.35 ? 1 : 0); for (let k = 0; k < cnt; k++) { x += k ? 42 : 32; ny(k % 2 ? -18 : 22, 168, 214); addSlab(x, y, 36, r); springs.push({ x: x + 18, y, s: 0 }); addCoin(x + 36, y - 58); addCoin(x + 52, y - 68); x += 36; } x += 38; y = clamp(y - 54, 118, 176); addSlab(x, y, 48, r); x += 48; }
     if (t === "pogo") { ny(0, 150, 190); for (let k = 0; k < (hard > 0.5 ? 2 : 1); k++) { saws.push({ x: x + 62, bx: x + 62, rx: 0, sp: 0, y: y + 10, r: 11, angle: 0, hang: true }); addCoin(x + 62, y - 44); addCoin(x + 78, y - 38); x += 66; } x += 56; }
     x += t === "lift" || t === "pogo" ? 0 : J(); ny(pick(r, [-10, 0, 14])); addSlab(x, y, 84, r, { safe: true }); props.push({ t: "lamp", x: x + 66, y }); x += 84;      // bezpieczna półka: punkt powrotu
   }

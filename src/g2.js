@@ -51,7 +51,9 @@ function bgLayer(theme, n) {                        // warstwy groty: 0 najdalej
   // kryształy i kolonie świecących grzybów na półkach skalnych
   if (n < 3) for (let k = 0; k < [10, 9, 5][n]; k++) {
     const x = Math.floor(r() * BGW), y = Math.round(bot[x]); if (y < 110 || y > 262 || x < 12 || x > BGW - 12) continue; const R2 = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(a | 0, b | 0, w, h); }, C = a => `rgba(${T.glowRGB},${a})`;
-    if (k % 2) [[0, 1], [4, 0.65], [-4, 0.5]].forEach(([o, s]) => { const h = (8 + n * 4) * s; for (let i = 0; i < h; i++) { const w = Math.max(1, Math.round(4 * s * (1 - i / h))); R2(C(0.28), x + o + o * i * 0.06, y + 2 - i, w, 1); R2(C(0.6), x + o + o * i * 0.06, y + 2 - i, 1, 1); } });
+    if (theme === "void") {
+      [[-7, 0.55], [6, 0.65], [0, 1]].forEach(([o, s]) => { const yy = Math.round(bot[clamp(x + o, 0, BGW - 1)]), sh = Math.round((8 + n * 4) * s), cw = Math.round((7 + n * 3) * s); R2("rgba(125,115,175,0.45)", x + o - 1, yy - sh, s > 0.8 ? 3 : 2, sh); R2(C(0.7), x + o - cw + 1, yy - sh, cw * 2 - 2, 2); R2("rgba(18,13,38,0.92)", x + o - cw, yy - sh - 2, cw * 2, 3); R2("rgba(220,208,255,0.65)", x + o - cw + 1, yy - sh - 3, cw * 2 - 2, 1); if (s > 0.7) { R2("rgba(255,255,255,0.8)", x + o - 3, yy - sh - 2, 2, 1); R2("rgba(255,255,255,0.7)", x + o + 2, yy - sh - 1, 1, 1); } });
+    } else if (k % 2) [[0, 1], [4, 0.65], [-4, 0.5]].forEach(([o, s]) => { const h = (8 + n * 4) * s; for (let i = 0; i < h; i++) { const w = Math.max(1, Math.round(4 * s * (1 - i / h))); R2(C(0.28), x + o + o * i * 0.06, y + 2 - i, w, 1); R2(C(0.6), x + o + o * i * 0.06, y + 2 - i, 1, 1); } });
     else [[0, 5], [5, 3], [-6, 4], [9, 2]].forEach(([o, h]) => { const yy = Math.round(bot[clamp(x + o, 0, BGW - 1)]); R2(C(0.25), x + o, yy - h, 1, h); R2(C(0.6), x + o - 2, yy - h, 5, 1); R2(C(0.85), x + o - 1, yy - h - 1, 3, 1); });
   }
   c.falls = []; if (n === 1 || n === 2) for (let k = 0; k < 2; k++) { for (let q = 0; q < 40; q++) { const x = 20 + Math.floor(r() * (BGW - 40)); let y = 0; while (y < H && S[y * BGW + x]) y++; let y1 = y; while (y1 < H && !S[y1 * BGW + x]) y1++; if (y1 - y > 80 && y < 90) { c.falls.push([x, y - 3, y1 + 3, 3 + (r() * 3 | 0)]); break; } } }
@@ -60,6 +62,10 @@ function bgLayer(theme, n) {                        // warstwy groty: 0 najdalej
 function bgSky(theme) {
   const T = THEMES[theme], c = mkC(W, H), g = c.getContext("2d"); g.fillStyle = mix(T.deep, T.sky[1], 0.35); g.fillRect(0, 0, W, H);
   const m = g.createRadialGradient(W * 0.55, 140, 4, W * 0.55, 140, 230); m.addColorStop(0, `rgba(${T.haze},0.2)`); m.addColorStop(0.5, `rgba(${T.haze},0.07)`); m.addColorStop(1, `rgba(${T.haze},0)`); g.fillStyle = m; g.fillRect(0, 0, W, H);
+  if (theme === "void") {
+    const r = rng(73); [[W * 0.34, 96, 0.7], [W * 0.72, 118, -0.6]].forEach(([cx, cy, sl]) => { for (let i = -30; i <= 30; i++) { const ox = cx + i * sl + Math.sin(i * 0.24) * 4, oy = cy + i * 1.15; R(g, "rgba(110,75,205,0.28)", ox - 3, oy, 7, 2); R(g, "rgba(205,180,255,0.42)", ox - 1, oy, 3, 1); if (i % 7 === 0) R(g, "rgba(255,255,255,0.7)", ox, oy, 1, 1); } });
+    for (let k = 0; k < 28; k++) R(g, `rgba(240,232,255,${(0.2 + r() * 0.5).toFixed(2)})`, r() * W, 18 + r() * (H - 50), 1, 1);
+  }
   return c;
 }
 function getBG(theme) { return bgCache[theme] || (bgCache[theme] = { sky: bgSky(theme), l: [0, 1, 2, 3].map(n => bgLayer(theme, n)) }); }
@@ -145,17 +151,23 @@ function floorAt(x, y) {
 
 // ---------- 5. BUDOWA POZIOMU ----------
 function growPlants(x0, x1, y, seed, small) {       // kępy zamiast równego trawnika
-  const r = rng(seed * 3 + 1);
+  const r = rng(seed * 3 + 1), vd = (parkour ? themeAt((x0 + x1) * 0.5) : TH) === THEMES.void;
   for (let x = x0; x < x1; x += 2 + r() * 1.6) {
     const dens = Math.sin(x * 0.045 + seed) + Math.sin(x * 0.11 + seed * 2) * 0.6;
     if (r() > 0.62 + dens * 0.3) continue;
     const tall = clamp(0.55 + dens * 0.35, 0.25, 1.3);
     plants.push({ t: "blade", x, y, h: Math.round((small ? 3 : 4) + r() * (small ? 4 : 10) * tall), c: r() < 0.16 ? 3 : r() < 0.55 ? 2 : 1, lean: (r() - 0.5) * 5, ph: x * 0.07, b: 0, v: 0, front: r() < 0.3 });
   }
-  if (small) return;
-  for (let x = x0 + 8; x < x1 - 8; x += 17 + r() * 42) {
-    const k = r(); const o = { x: Math.round(x), y, ph: r() * 6, b: 0, v: 0, seed: r() };
-    if (k < 0.36) plants.push({ ...o, t: "fern", h: 11 + r() * 9 });
+  if (small) { if (vd && x1 - x0 > 26 && r() < 0.55) plants.push({ x: Math.round(x0 + 10 + r() * (x1 - x0 - 20)), y, ph: r() * 6, b: 0, v: 0, seed: r(), t: "shroom", h: 4 + r() * 5 }); return; }
+  for (let x = x0 + 8; x < x1 - 8; x += (vd ? 13 : 17) + r() * (vd ? 30 : 42)) {
+    const k = r(), v = (parkour ? themeAt(x) : TH) === THEMES.void; const o = { x: Math.round(x), y, ph: r() * 6, b: 0, v: 0, seed: r() };
+    if (v) {
+      if (k < 0.36) plants.push({ ...o, t: "vshroom", v0: (r() * 4) | 0, h: 16 + r() * 10, front: r() < 0.25 });
+      else if (k < 0.66) plants.push({ ...o, t: "shroom", h: 5 + r() * 7 });
+      else if (k < 0.82) plants.push({ ...o, t: "bell", h: 13 + r() * 12 });
+      else if (k < 0.93) plants.push({ ...o, t: "fern", h: 10 + r() * 8 });
+      else plants.push({ ...o, t: "bush", h: 8 + r() * 4 });
+    } else if (k < 0.36) plants.push({ ...o, t: "fern", h: 11 + r() * 9 });
     else if (k < 0.6) plants.push({ ...o, t: "bell", h: 13 + r() * 13 });
     else if (k < 0.78) plants.push({ ...o, t: "shroom", h: 4 + r() * 6 });
     else if (k < 0.9) plants.push({ ...o, t: "reed", h: 17 + r() * 13 });

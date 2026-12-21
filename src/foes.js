@@ -15,7 +15,7 @@ function makeFoe(type, x, gy, minX, maxX, r) {
   const e = { type, x, w: F.w, h: F.h, gy: gy - F.h, hp, maxHp: hp, minX, maxX: maxX - F.w, dir: r() < 0.5 ? -1 : 1, vx: 0, vy: 0, cd: 30 + r() * 60 | 0, tele: 0, act: 0, flash: 0, burn: 0, chill: 0, elite, ph: r() * 6 };
   e.y = type === "bat" ? gy - 74 - r() * 22 : e.gy; e.baseY = e.y; e.x = clamp(e.x, e.minX, e.maxX); return e;
 }
-const SKIN = { green: ["#2f5a2c", "#5c9440", "#a3d05f"], red: ["#6e2b22", "#b4512f", "#f09a55"], blue: ["#2b4c78", "#4f84b8", "#a5dcf5"], ice: ["#4a86b5", "#8fd0f0", "#e8fbff"] };
+const SKIN = { green: ["#2f5a2c", "#5c9440", "#a3d05f"], red: ["#6e2b22", "#b4512f", "#f09a55"], blue: ["#2b4c78", "#4f84b8", "#a5dcf5"], void: ["#2a1f4a", "#584294", "#b8a3f2"], ice: ["#4a86b5", "#8fd0f0", "#e8fbff"] };
 function goblinFrame(i, kind, P) {
   const c = mkC(40, 42), g = c.getContext("2d"), a = i / 4 * Math.PI * 2, s = i > 3 ? 0 : Math.round(Math.sin(a) * 2), atk = i === 4, b = i > 3 ? 1 : Math.round(Math.abs(Math.cos(a))), [d, m, h] = P, big = kind === "brute", k = big ? 1.25 : 1, X = 18, G = 40;
   const cloth = kind === "thrower" ? ["#3c2c4a", "#5d4670"] : big ? ["#3f4450", "#6d7686"] : ["#4d321f", "#7b5230"];
@@ -63,7 +63,7 @@ function slimeFrame(i, P) {
 const foeCache = {};
 function foeSprites(type, th) {
   const key = type + th; if (foeCache[key]) return foeCache[key];
-  const P = SKIN[th], W = th === "ice" ? P : type === "weaver" ? { green: ["#3a2154", "#633a86", "#a877cf"], red: ["#4a1420", "#8d2a30", "#e0705a"], blue: ["#1d3a5c", "#39699a", "#9ad4f2"] }[th] : type === "bat" ? { green: ["#26313a", "#4a5f63", "#8fb0a2"], red: ["#3a1a1c", "#6d3230", "#c26a4a"], blue: ["#222c4c", "#465a8c", "#9db4e4"] }[th] : P;
+  const P = SKIN[th], W = th === "ice" ? P : type === "weaver" ? { green: ["#3a2154", "#633a86", "#a877cf"], red: ["#4a1420", "#8d2a30", "#e0705a"], blue: ["#1d3a5c", "#39699a", "#9ad4f2"], void: ["#19122e", "#3f2e73", "#b89eff"] }[th] : type === "bat" ? { green: ["#26313a", "#4a5f63", "#8fb0a2"], red: ["#3a1a1c", "#6d3230", "#c26a4a"], blue: ["#222c4c", "#465a8c", "#9db4e4"], void: ["#1e1b33", "#463f70", "#c5b8f2"] }[th] : P;
   const f = [0, 1, 2, 3, 4].map(i => type === "weaver" ? weaverFrame2(i, W) : type === "bat" ? batFrame(i, W) : type === "slime" ? slimeFrame(i, W) : goblinFrame(i, type, W));
   return foeCache[key] = { f, w: f.map(white) };
 }
@@ -136,7 +136,7 @@ function shotsStep(atk) {                            // zwraca true, gdy gracz z
   return false;
 }
 const SHOT_COL = { stone: "#b9c0cd", fire: "#ff9a3c", ice: "#c9f6ff", web: "#f0f3ff", water: "#7fe0e0", ember: "#ffb35c", void: "#c9a2ff", spear: "#bfeaff", crescent: "#eaf4ff", quake: "#b7a98c", tide: "#7fe0e0" };
-const HZ_COL = { root: "#7fbf5a", lava: "#ff9a3c", crystal: "#c9f6ff", fire: "#ff9a3c", slash: "#ffffff" };
+const HZ_COL = { root: "#7fbf5a", lava: "#ff9a3c", crystal: "#c9f6ff", fire: "#ff9a3c", slash: "#ffffff", myc: "#c5a8ff" };
 function drawShot(s) {
   const c = SHOT_COL[s.kind], x = s.x, y = s.y;
   if (s.wait > 0) { ctx.globalAlpha = 0.25 + 0.25 * Math.sin(time * 0.5); R(ctx, c, x, 0, 1, GROUND_BASE); ctx.globalAlpha = 1; R(ctx, c, x - 4, GROUND_BASE - 2, 9, 1); light(x, GROUND_BASE - 4, 24, "255,120,130", 0.6); return; }
@@ -154,6 +154,7 @@ function drawHazard(z) {
   if (z.t > 0) { if (z.kind === "slash") return; const p = 0.5 + Math.sin(time * 0.6) * 0.5; ctx.globalAlpha = 0.35 + p * 0.5; R(ctx, c, x0, gy - 1, z.w, 2); R(ctx, "#ff5d6e", x0, gy - 3, 2, 2); R(ctx, "#ff5d6e", x0 + z.w - 2, gy - 3, 2, 2); ctx.globalAlpha = 1; if (time % 3 === 0) particles.push({ x: x0 + Math.random() * z.w, y: gy - 2, vx: 0, vy: -1, life: 16, color: c, size: 1, g: 0, glow: 1 }); light(z.x, gy, z.w + 12, z.kind === "lava" ? "255,120,50" : TH.glowRGB, 0.7); return; }
   const q = Math.min(1, (z.max - z.life) / 5) * Math.min(1, z.life / 6), h = z.h * q;
   if (z.kind === "root") for (let k = -1; k <= 1; k++) { const hh = h * (1 - Math.abs(k) * 0.3); for (let y = 0; y < hh; y++) { const t = y / z.h, w = Math.max(1, Math.round(5 * (1 - t))), x = z.x + k * 5 + Math.sin(y * 0.16 + z.seed + k) * 3 * t + k * t * 5; R(ctx, "#2a1c14", x - w / 2 - 1, gy - y, w + 2, 1); R(ctx, "#6b4a2c", x - w / 2, gy - y, w, 1); R(ctx, "#a37a48", x - w / 2, gy - y, 1, 1); if (y % 8 === 5) R(ctx, "#7fbf5a", x + (k || 1) * 3, gy - y, 3, 2); } }
+  else if (z.kind === "myc") [[-5, 0.65, 6], [5, 0.72, 6], [0, 1, 9]].forEach(([o, s, cw]) => { const hh = Math.max(2, h * s); R(ctx, "#5b527a", z.x + o - 2, gy - hh, 4, hh); R(ctx, "#b8a3f2", z.x + o - 1, gy - hh, 2, hh); blob(ctx, "#f0e8ff", z.x + o, gy - hh + 1, cw * 0.85, 2); blob(ctx, "#1b1336", z.x + o, gy - hh - 1, cw, 3.5); R(ctx, "#dfd4ff", z.x + o - cw * 0.6, gy - hh - 4, cw * 1.2, 1); R(ctx, "#ffffff", z.x + o - 2, gy - hh - 2, 2, 1); });
   else if (z.kind === "crystal") [[-4, 0.65, 5], [4, 0.75, 5], [0, 1, 7]].forEach(([o, s, w]) => { const hh = h * s; for (let y = 0; y < hh; y++) { const ww = Math.max(1, Math.round(w * (1 - y / hh))); R(ctx, "#0c1a2c", z.x + o - ww / 2 - 1, gy - y, ww + 2, 1); R(ctx, "#4b93bd", z.x + o - ww / 2, gy - y, ww, 1); R(ctx, "#e8fbff", z.x + o - ww / 2, gy - y, Math.max(1, ww * 0.4 | 0), 1); } });
   else if (z.kind === "slash") { for (let a = -1.5; a < 1.5; a += 0.03) { const r = z.w * 0.55, t = 9 * Math.cos(a) * q; for (let k = 0; k < t; k++) R(ctx, k < 4 ? "#fff" : "#ff8a96", z.x - (z.dir || 1) * z.w * 0.2 + (z.dir || 1) * Math.cos(a) * (r - k), gy - z.h * 0.5 + Math.sin(a) * (z.h * 0.6 - k)); } }
   else for (let x = 0; x < z.w; x++) { const e = 1 - Math.abs(x / z.w - 0.5) * 1.5, hh = h * e * (0.8 + Math.sin(time * 0.5 + x * 0.9 + z.seed) * 0.2); R(ctx, "#b5321c", x0 + x, gy - hh, 1, hh); R(ctx, "#ff7a2c", x0 + x, gy - hh * 0.75, 1, hh * 0.75); R(ctx, "#ffe27a", x0 + x, gy - hh * 0.45 * e, 1, hh * 0.45 * e); }
