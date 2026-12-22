@@ -82,29 +82,42 @@ const BOSS_ART = {
     R(g, G[0], 38, 9 + b, 21, 4); R(g, G[1], 38, 9 + b, 21, 2); [[38, 9], [43, 6], [48, 13], [53, 4], [57, 10]].forEach(([x, h]) => { for (let i = 0; i < h; i++) R(g, i > h - 3 ? G[2] : G[1], x + (i > h * 0.6 ? 0 : 0), 8 + b - i, Math.max(1, 3 - i * 0.2) | 0, 1); }); R(g, "#c9a2ff", 47, 10 + b, 3, 2); line(g, S[0], 52, 4 + b, 54, 12 + b);
     const hx = p ? 66 : 64, hy = p ? 30 : 52 + b; line(g, S[2], 59, 37 + b, hx, hy, 4); if (p) { line(g, "#07050c", 64, 32, 46, -2, 6); line(g, "#b9a2e6", 65, 32, 48, -2, 3); line(g, "#fff", 65, 30, 48, -2); } else { line(g, "#07050c", 64, 50 + b, 88, 80, 6); line(g, "#b9a2e6", 66, 50 + b, 89, 79, 3); line(g, "#fff", 67, 50 + b, 89, 78); } line(g, G[1], hx - 4, hy + (p ? 2 : -3), hx + 5, hy + (p ? -2 : 4), 2);
   },
-  "Błyskomór"(g, a, p) {                             // świecący grzyb dusz (projekt Pawła): plamki na kapeluszu wypuszczają energię dusz, wielkie czerwone oczy
-    const b = Math.round(Math.sin(a) * 1.5), w = Math.round(Math.sin(a * 2) * 0.8), C = ["#120a26", "#24164a", "#3d2878", "#6a4fc0", "#b9a0ff"], F = ["#1a1530", "#352d52", "#544a7c", "#776ea2"], E = p ? "#ff4258" : "#ff2e46";
-    // trzon: krępy, zaokrąglony dół, cień pod kapeluszem
-    for (let y = 54; y < 83; y++) { const hw = Math.round(14 + (y - 54) * 0.07 - (y > 76 ? Math.pow(y - 76, 1.35) : 0) + (y > 66 ? w * 0.5 : 0)); for (let x = -hw; x < hw; x++) R(g, x < -hw * 0.45 ? F[3] : x < hw * 0.35 ? F[2] : F[1], 48 + x, y); }
-    for (let y = 54; y < 67; y++) { const hw = 14 + Math.round((y - 54) * 0.07); R(g, y < 64 ? "#0d0a18" : F[0], 48 - hw, y, hw * 2, 1); }      // ciemny pas z oczami
-    for (let k = 0; k < 4; k++) R(g, F[1], 38 + k * 5, 70 + b * 0, 1, 7 - (k % 2) * 2);
-    // wielkie, gniewne, czerwone oczy (patrzy w prawo)
-    [[42, 0], [56, 1]].forEach(([x, k]) => { const ew = 9, eh = 5 + p; for (let y = 0; y < eh; y++) { const cut = k ? Math.max(0, 2 - y) : 0, cut2 = k ? 0 : Math.max(0, 2 - y); R(g, E, x - ew / 2 + cut2, 58 + y - (p ? 1 : 0), ew - cut - cut2, 1); } R(g, "#ffd0d6", x + 1, 59 - (p ? 1 : 0), 2, 1); R(g, "#7a0a18", x - 3, 61 + p, 6, 1); });
-    if (p) { blob(g, "#0d0a18", 50, 71, 6, 2.5); [46, 49, 52, 55].forEach(x => R(g, "#e8e0ff", x, 70, 1, 2)); }
-    // blaszki pod kapeluszem
-    blob(g, C[0], 48, 54, 33, 4.5); for (let k = -7; k <= 7; k++) line(g, C[2], 48 + k * 4.2, 52, 48 + k * 1.9, 57, 1); blob(g, C[4], 48, 52, 30, 1.6);
-    // kapelusz: szeroka kopuła, rozświetlona krawędź
-    const top = 22 - p * 2, base = 52;
-    for (let y = top; y <= base; y++) { const t = (base - y) / (base - top), hw = Math.round((34 + p) * Math.pow(Math.max(0, 1 - Math.pow(t, 2.3)), 0.5)); if (hw < 1) continue; R(g, t > 0.62 ? C[2] : t > 0.25 ? C[1] : C[0], 48 - hw, y + b, hw * 2, 1); R(g, C[4], 48 - hw, y + b, 2, 1); R(g, C[0], 48 + hw - 2, y + b, 2, 1); if (t > 0.5 && t < 0.86) R(g, C[3], 48 - hw + 4, y + b, Math.round(hw * 0.55), 1); }
-    R(g, "#e6dcff", 34, top + 1 + b, 20, 1); R(g, C[4], 30, top + 3 + b, 8, 1);
-    // plamki dusz i unosząca się z nich energia
-    const SP = [[24, 44, 4, 3, -1], [35, 33, 3.5, 2.5, -0.6], [48, 27, 3.5, 2.5, 0], [61, 32, 3.5, 2.5, 0.6], [72, 43, 4, 3, 1], [41, 44, 3, 2.2, -0.2], [57, 43, 3.5, 2.6, 0.3], [49, 37, 2.5, 2, 0]];
-    SP.forEach(([x, y, rx, ry, o], k) => {
-      const yy = y + b - (k < 5 && p ? 1 : 0), L = (k < 5 ? 14 + (k * 5) % 9 : 7) + p * 7, ph = a + k * 1.7;
-      for (let i = 0; i < L; i++) { const q = i / L, wx = x + o * i * 0.55 + Math.sin(i * 0.38 + ph) * q * 2.6, wy = yy - ry - i, ww = Math.max(1, Math.round(4.8 * Math.sin(Math.PI * Math.min(1, q * 1.15 + 0.08)) * (1 - q * 0.35))); R(g, "#5fc9b8", wx - ww / 2, wy, ww, 1); if (ww > 1) R(g, "#bff8ea", wx - ww / 2 + 1, wy, Math.max(1, ww - 2), 1); if (q < 0.5) R(g, "#ffffff", wx, wy, 1, 1); }
-      if (k < 5 && (k + Math.round(a)) % 2 === 0) blob(g, "#bff8ea", x + o * L * 0.55 + Math.sin(L * 0.38 + ph) * 2.6, yy - ry - L - 4, 1.6, 2);
-      blob(g, "#07040f", x, yy, rx + 0.8, ry + 0.6); blob(g, "#37a89f", x, yy, rx - 0.6, ry - 0.6); blob(g, "#7fe6cf", x, yy, rx - 2, ry - 1.4); R(g, "#e9fff8", x, yy, 1, 1);
-    });
+  "Błyskomór"(g, a, p) {                             // świecący grzyb dusz (projekt Pawła): z plamek na kapeluszu bucha energia dusz, wielkie czerwone oczy
+    const b = Math.round(Math.sin(a) * 1.2), D = (x, y) => (BAYER[(x & 3) + (y & 3) * 4] / 16 - 0.5) * 0.18;
+    const S = ["#17122a", "#272042", "#3b3360", "#544a80", "#7168a0", "#958cbe"], C = ["#0e0820", "#1a1038", "#291a52", "#3c2876", "#56389c", "#7654c4", "#9d80e6"];
+    // trzon: pękata bulwa z włóknami, lekko kołysze się w chodzie
+    const sw = p ? 0 : Math.sin(a) * 0.8;
+    for (let y = 57; y < 83; y++) { const t = (y - 57) / 25, hw = 11 + t * 7 + Math.sin(t * Math.PI) * 2 - (y > 77 ? Math.pow(y - 77, 1.7) : 0), ox = sw * t;
+      for (let x = Math.round(-hw); x < hw; x++) { const n = x / hw, L = 0.62 - n * 0.42 - (1 - Math.min(1, t * 3)) * 0.35 + D(x, y); let c = S[clamp(Math.round(L * 5), 0, 5)]; if ((x + 40) % 6 === 0 && t > 0.35 && y % 9 < 5) c = S[clamp(Math.round(L * 5) - 1, 0, 5)]; R(g, c, 48 + x + ox, y); } }
+    [[-14, 1], [-7, 2], [6, 2], [13, 1]].forEach(([x, h]) => { R(g, S[1], 48 + x, 81, 3, h); R(g, S[2], 48 + x, 81, 1, h); });                                    // korzonki
+    // ciemny pas-maska z gniewnymi oczami (patrzy w prawo)
+    for (let x = -13; x < 13; x++) { const yb = 66 - Math.round(Math.abs(x + 1) * 0.12); R(g, "#0a0614", 48 + x, 58, 1, yb - 58); R(g, "#1a1230", 48 + x, yb, 1, 1); }
+    [[37, 0], [51, 1]].forEach(([x0, k]) => { const yy = 59 - (p ? 1 : 0);                                                                   // gniewne, skośne oczy: wewnętrzne kąciki opadają
+      R(g, "#4a0816", x0 - 1, yy - 1, 11, 8);
+      for (let i = 0; i < 9; i++) { const top = yy + Math.round((k ? 8 - i : i) * (p ? 0.42 : 0.3)), bot = yy + 6 - (i === 0 || i === 8 ? 1 : 0);
+        for (let y = top; y < bot; y++) { const edge = y === top || y === bot - 1 || i === 0 || i === 8, core = y > top + 1 && y < bot - 1 && i > 1 && i < 7; R(g, edge ? "#b0102a" : core ? (p ? "#ffe0e4" : "#ff9aa6") : "#ff3048", x0 + i, y, 1, 1); } }
+      R(g, "#ffffff", x0 + (k ? 3 : 5), yy + 3, 1, 1); line(g, "#0a0614", x0 - 1, yy - 1 + (k ? 4 : 0), x0 + 9, yy - 1 + (k ? 0 : 4), 2); });        // brwi
+    if (p) { blob(g, "#0a0614", 50, 71, 6, 2.8); for (let x = 45; x < 56; x += 2) { R(g, "#e8e0ff", x, 69, 1, 2); R(g, "#e8e0ff", x + 1, 72, 1, 1); } R(g, "#5a0a1e", 47, 71, 6, 1); }
+    // falbana pod kapeluszem
+    for (let x = -15; x <= 15; x++) { const h = 2 + Math.round((Math.sin(x * 1.3 + a) + 1) * 0.8); R(g, S[4], 48 + x, 56, 1, h); R(g, S[2], 48 + x, 56 + h, 1, 1); }
+    // blaszki: ciemny spód z promieniście świecącymi liniami
+    for (let y = 0; y < 5; y++) { const hw = Math.round(34 - y * y * 1.1); R(g, y < 1 ? "#c9b4ff" : C[0], 48 - hw, 53 + y, hw * 2, 1); }
+    for (let k = -8; k <= 8; k++) { line(g, C[3], 48 + k * 3.9, 54, 48 + k * 1.6, 57, 1); if (k % 2 === 0) R(g, "#8f74e0", 48 + k * 3.9, 54, 1, 1); }
+    // kapelusz: kopuła z dociemnionym brzegiem, rozświetlonym lewym bokiem i połyskiem
+    const top = 19 - p * 2, base = 53;
+    for (let y = top; y < base; y++) { const t = (base - y) / (base - top), hw = Math.round((36 + p) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.4))));
+      for (let x = -hw; x < hw; x++) { const n = x / Math.max(1, hw), L = 0.22 + t * 0.55 - n * 0.32 + (1 - Math.abs(n)) * 0.12 - (t < 0.12 ? 0.2 : 0) + D(x, y); let c = C[clamp(Math.round(L * 6), 0, 6)];
+        if (x < -hw + 2 && t > 0.1) c = C[5]; else if (x > hw - 3) c = C[0];
+        const sp = Math.hypot((n + 0.38) * 1.4, (t - 0.8) * 3.2); if (sp > 0.62 && sp < 0.78 && n < 0) c = "#b9a0ff"; R(g, c, 48 + x, y + b, 1, 1); } }
+    [[30, 33], [64, 28], [40, 24], [70, 40], [55, 22], [22, 44]].forEach(([x, y], i) => R(g, i % 2 ? "#dfd4ff" : "#ffffff", x, y + b, 1, 1));            // gwiazdki pustki
+    // plamki dusz: kratery świecące od środka, z nich bucha energia
+    const SP = [[22, 45, 4.5, -1.1], [33, 34, 4, -0.7], [48, 28, 4, 0], [63, 33, 4, 0.7], [74, 44, 4.5, 1.1], [39, 46, 3.2, -0.3], [57, 45, 3.6, 0.35], [48, 39, 2.8, 0]];
+    SP.forEach(([x, y, rx, o], k) => { const yy = y + b, ry = rx * 0.68;
+      if (k < 6) { const L = 13 + (k * 7) % 10 + p * 6, ph = a + k * 1.9;
+        for (let i = 0; i < L; i++) { const q = i / L, wx = x + o * i * 0.5 + Math.sin(q * 5 + ph) * 2.4 * q, wy = yy - ry - i, w = Math.max(1, Math.round(5 * Math.pow(1 - q, 0.7) * (0.5 + 0.5 * Math.sin(Math.min(1, q * 3) * Math.PI / 2))));
+          R(g, "#2f8f86", wx - w / 2, wy, w, 1); if (w >= 3) R(g, "#7fe6cf", wx - w / 2 + 1, wy, w - 2, 1); if (w >= 2 && q < 0.7) R(g, q < 0.35 ? "#ffffff" : "#d8fff4", Math.round(wx - 0.5), wy, 1, 1); }
+        const tx = x + o * L * 0.5 + Math.sin(5 + ph) * 2.4, ty = yy - ry - L; blob(g, "#7fe6cf", tx, ty - 3 - (k + Math.round(a * 2)) % 3, 1.4, 1.6); if (k % 2) R(g, "#d8fff4", tx + o * 2, ty - 8, 1, 1); }
+      blob(g, C[4], x, yy, rx + 1.4, ry + 1); blob(g, "#06030e", x, yy, rx + 0.4, ry + 0.4); blob(g, "#1d6b74", x, yy, rx - 0.4, ry - 0.3); blob(g, "#37a89f", x, yy + 0.3, rx - 1.3, ry - 0.9); blob(g, "#7fe6cf", x, yy + 0.4, Math.max(0.8, rx - 2.3), Math.max(0.6, ry - 1.6)); R(g, "#ffffff", x - 1, yy - 1, 1, 1); });
   }
 };
 const bossCache = {};
