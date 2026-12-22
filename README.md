@@ -1,9 +1,9 @@
 # Książę Podziemi
 
-Gra 2D pixel-art. Wersja mobilna to pojedynczy plik `index.html` w katalogu głównym, publikowany przez Netlify.
+Gra 2D pixel-art publikowana przez Netlify. `index.html` w katalogu głównym sam wybiera wersję według urządzenia: `mobile.html` na telefonie i tablecie, `pc.html` na komputerze.
 
-Przebudowa wersji mobilnej (z katalogu `src/`, wymaga Node.js i `npx esbuild`):
+Przebudowa obu wersji i rozdzielacza (wymaga Node.js i `npx esbuild`):
 
-    cd src && python3 build.py mobile
+    cd src && python3 build.py mobile publish
 
-Wynik trafia do `src/graPawl_mobile.html`. Skopiuj go do `index.html` w katalogu głównym i wyślij zmiany na `main`.
+Polecenie kopiuje `index.html`, `mobile.html` i `pc.html` do katalogu głównego. Potem wyślij zmiany na `main`.

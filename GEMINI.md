@@ -8,14 +8,14 @@
 ## Co jest ważne
 - **Wersja mobilna dla telefonu jest najważniejsza.** Paweł gra na iPhonie, a Samsung i iPhone muszą działać płynnie (60 fps). Każda zmiana w grafice czy efektach musi zostać sprawdzona pod kątem wydajności na telefonie.
 - **Sterowanie dotykiem:** joystick po lewej, przyciski po prawej. Gracz może zmienić stronę (tryb leworęczny) i kolejność przycisków. Przyciski mają być prawie przezroczyste.
-- **Pasek szybkich menu z góry ekranu** (Kuźnia, Skille, Ekwipunek) otwiera się pociągnięciem uchwytu w dół, nie stuknięciem.
-- **Menu pauzy** zawiera: Wznów, Ustawienia, Wygląd, Restart, Menu główne.
-- **Plik `index.html` w katalogu głównym to gotowa wersja mobilna** publikowana przez Netlify. Nie edytuj go ręcznie. Zmiany rób w `src/`, a potem przebuduj.
+- **Pasek szybkich menu z góry ekranu** (Kuźnia, Skille, Ekwipunek, Wygląd) otwiera się pociągnięciem uchwytu w dół, nie stuknięciem.
+- **Menu pauzy** zawiera: Wznów, Restart, Ustawienia, Menu główne. Wygląd jest na górnym pasku i w menu głównym.
+- **Publikowane pliki w katalogu głównym** (Netlify): `index.html` to rozdzielacz, który według urządzenia otwiera `mobile.html` (telefon, tablet) albo `pc.html` (komputer). Ręczny wybór zapamiętuje `?v=pc` / `?v=mobile`, a `?v=auto` wraca do wykrywania; w Ustawieniach gry jest przycisk zmiany wersji. Tych plików nie edytuj ręcznie: źródło rozdzielacza to `src/launcher.html`, resztę buduje `build.py`.
 
 ## Jak budować
 1. Wejdź do katalogu `src/`.
-2. Uruchom `python3 build.py mobile`. Wymaga Node.js i `npx esbuild`.
-3. Wynik `src/graPawl_mobile.html` skopiuj jako `index.html` do katalogu głównego.
+2. Uruchom `python3 build.py mobile publish`. Wymaga Node.js i `npx esbuild`.
+3. Polecenie samo skopiuje do katalogu głównego `index.html` (rozdzielacz), `mobile.html` i `pc.html`.
 4. Zatwierdź zmiany i wyślij je na `main`. Netlify opublikuje grę automatycznie.
 
 ## Zasady dla agenta

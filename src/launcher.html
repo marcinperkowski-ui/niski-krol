@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Książę Podziemi</title>
+<style>html,body{margin:0;height:100%;background:#07090c;color:#e8a92e;font:700 15px monospace;display:grid;place-items:center;text-align:center}a{color:#8dffd0}</style>
+<script>
+// Wybór wersji gry według urządzenia: telefon i tablet -> mobile.html, komputer -> pc.html.
+// ?v=pc lub ?v=mobile zapamiętuje ręczny wybór (przycisk w Ustawieniach gry), ?v=auto wraca do wykrywania.
+(function () {
+  var K = "niski_krol_ver", m = /[?&]v=(pc|mobile|auto)\b/.exec(location.search), pick = null;
+  try { if (m) { if (m[1] === "auto") localStorage.removeItem(K); else localStorage.setItem(K, m[1]); } pick = localStorage.getItem(K); } catch (e) {}
+  var n = navigator, ua = n.userAgent || "", tp = n.maxTouchPoints || 0,
+      coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches,
+      iPadOS = n.platform === "MacIntel" && tp > 1,
+      mobile = /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua) || iPadOS || coarse;
+  location.replace((pick || (mobile ? "mobile" : "pc")) === "pc" ? "pc.html" : "mobile.html");
+})();
+</script>
+</head>
+<body>
+<p>Ładowanie Księcia Podziemi…<br><br><a href="mobile.html">Wersja mobilna</a> · <a href="pc.html">Wersja PC</a></p>
+</body>
+</html>

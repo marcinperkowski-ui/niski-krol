@@ -55,6 +55,12 @@ ui=rep(ui,'  if (e.ctrlKey || e.metaKey || e.altKey) return;','  if (/INPUT|TEXT
 ui=rep(ui,'&& activeModal !== "look";','&& activeModal !== "look" && activeModal !== "mapsModal";')
 ui=rep(ui,'  showModal(null);\n};\ndocument.getElementById("btnNewGame")','  showModal(null);\n};\ndocument.getElementById("btnNewGame")')
 ui=rep(ui,'`${state.levelIdx + 1}/${LEVELS.length}`','custom ? "MAPA" : `${state.levelIdx + 1}/${LEVELS.length}`')
+js+='''
+// wersja PC / mobilna: index.html wybiera ją sam według urządzenia, tu można to zmienić ręcznie
+document.getElementById("verInfo").textContent = "Wersja gry: " + (MOBILE ? "mobilna" : "komputerowa");
+document.getElementById("optVersion").textContent = MOBILE ? "Przełącz na PC" : "Przełącz na mobilną";
+document.getElementById("optVersion").onclick = () => { location.href = "index.html?v=" + (MOBILE ? "pc" : "mobile"); };
+'''
 js+=open('g5.js',encoding='utf-8').read()+open('menu.js',encoding='utf-8').read()+ui+'''window.addEventListener("blur", () => { keys.left = keys.right = keys.down = false; });
 
 syncSettings();
@@ -81,6 +87,13 @@ function frame(now) {
 if (MOBILE) preload(begin); else begin();
 '''
 h=o[:o.index('<script>')]
+h=rep(h,'''          <button class="stone-btn" id="btnCloseSettings">✕</button>
+        </div>''','''          <button class="stone-btn" id="btnCloseSettings">✕</button>
+        </div>
+        <div class="setting-item">
+          <span id="verInfo">Wersja gry:</span>
+          <button class="stone-btn" id="optVersion">Przełącz</button>
+        </div>''')
 h=rep(h,'''          <button class="stone-btn" id="optShake">Włączone</button>
         </div>''','''          <button class="stone-btn" id="optShake">Włączone</button>
         </div>
@@ -230,3 +243,12 @@ if 'mobile' in sys.argv:
     i=m.index('<script>')+8; j=m.rindex('</script>'); open('mob.js','w',encoding='utf-8').write(m[i:j])
     js2=subprocess.run(['npx','--yes','esbuild','mob.js','--minify-whitespace','--minify-syntax','--charset=utf8','--target=es2019'],capture_output=True,text=True,check=True).stdout
     open('graPawl_mobile.html','w',encoding='utf-8').write(re.sub(r'\n\s+','\n',m[:i])+js2.replace('</script','<\\/script')+m[j:])
+
+# publikacja (Netlify serwuje katalog główny repo):
+#   index.html  - rozdzielacz: wybiera wersję według urządzenia
+#   mobile.html - wersja na telefony i tablety
+#   pc.html     - wersja na komputer
+if 'publish' in sys.argv:
+    import shutil
+    shutil.copy('launcher.html', '../index.html'); shutil.copy('graPawl_mobile.html', '../mobile.html'); shutil.copy('niski_krol_v2.html', '../pc.html')
+    print('PUBLISH: index.html (rozdzielacz), mobile.html, pc.html')
