@@ -204,6 +204,7 @@
       <button class="stone-btn" id="btnForge">⚒ Kuźnia [C]</button>
       <button class="stone-btn" id="btnSkills">✦ Skille [V]</button>
       <button class="stone-btn" id="btnInv">🗡 Ekwipunek [I]</button>
+      <button class="stone-btn" id="btnLookTop">👑 Wygląd [L]</button>
       <button class="stone-btn" id="btnRestart">↻ Restart [R]</button>
       <button class="stone-btn" id="btnFullscreen">⛶ Pełny ekran [F]</button>
       <button class="stone-btn" id="btnPause">❚❚ Pauza [ESC]</button>
@@ -1477,6 +1478,7 @@ document.getElementById("optShake").onclick = (e) => {
 };
 
 window.addEventListener("keydown", (e) => {
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;      // pisanie nazwy postaci nie uruchamia skrótów
   if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
   if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
   if (e.code === "ArrowDown" || e.code === "KeyS") keys.down = true;
@@ -1489,6 +1491,7 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyC") showModal(activeModal === "forge" ? null : "forge");
   if (e.code === "KeyV") showModal(activeModal === "skills" ? null : "skills");
   if (e.code === "KeyI") showModal(activeModal === "inv" ? null : "inv");
+  if (e.code === "KeyL") openLookTop();
   if (e.code === "KeyR" && !paused) initLevel(state.levelIdx);
   if (e.code === "KeyF") toggleFullscreen();
   if (e.code === "Escape") {

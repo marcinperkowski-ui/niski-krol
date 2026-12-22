@@ -100,10 +100,10 @@ function drawKing() {
   if (player.atkTimer > 0) { len = 23; a = player.pogoMode ? 1.57 : player.combo === 2 ? 1.2 - q * 2.4 : -1.5 + q * (player.combo === 3 ? 3 : 2.5); }
   else if (player.dashTimer > 0) a = 2.9; else if (!player.onGround) a = player.vy < 0 ? 2.2 : 3.4; else if (Math.abs(player.vx) > 0.5) a = 2.75 + Math.sin(player.run * 0.8) * 0.12;
   const out = player.atkTimer > 0 || player.drawn > 8; if (player.atkTimer === 0 && out) { a = 0.75 + (48 - player.drawn) * 0.012; len = 20; }
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(player.facing * player.squashX, player.squashY); ctx.drawImage(spr, -16, -31); ctx.restore();
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(player.facing * player.squashX, player.squashY); ctx.drawImage(spr, -16, -31 - KT); ctx.restore();
   drawSheath(out); if (out) drawSword(a, len);
 }
-function tintKing() { if (!tintCache) { const o = tintCache = mkC(32, 32), q = o.getContext("2d"); q.drawImage(KING.dash[0], 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = "#c58cff"; q.fillRect(0, 0, 32, 32); } return tintCache; }
+function tintKing() { if (!tintCache) { const o = tintCache = mkC(32, 32 + KT), q = o.getContext("2d"); q.drawImage(KING.dash[0], 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = "#c58cff"; q.fillRect(0, 0, 32, 32); } return tintCache; }
 function drawSlash() {                              // pikselowy półksiężyc cięcia
   const q = 1 - player.atkTimer / 9, reach = getReach(), col = getAttackColor(), f = player.facing, big = player.combo === 3, pogo = player.pogoMode;
   const cx = player.x + 6, cy = player.y + (pogo ? 18 : 12), rad = pogo ? 19 : reach * 0.95, span = big ? 1.5 : 1.15, up = player.combo === 2 ? -1 : 1, th = (big ? 8 : 6) * (1 - q * 0.75);
@@ -170,14 +170,14 @@ function draw() {
   for (const s of spawners) if (onScr(s.x)) drawSpawner(s);
   for (const c of chests) if (onScr(c.x)) { shadowAt(c.x + 9, c.y + 12, 22); ctx.drawImage(SPR.chest[c.opened ? 1 : 0], Math.round(c.x - 3), c.y - 7); light(c.x + 9, c.y + 3, c.opened ? 40 : 24, "255,210,110", 0.6); }
   for (const c of coinsList) if (!c.collected && onScr(c.x)) { const bob = c.vy ? 0 : Math.sin(time * 0.08 + c.x) * 1.5; ctx.drawImage(SPR.coin[(time + Math.floor(c.x) >> 3) % 4], Math.round(c.x - 4), Math.round(c.y - 4 + bob)); light(c.x, c.y, 15, "255,215,110", 0.45); }
-  drawLoot();
+  drawLoot(); drawGearPops();
   for (const o of soulOrbs) { liquidBlob(ctx, Math.round(o.x), Math.round(o.y), 6, time + o.x * 0.1, LIQ_SOUL); light(o.x, o.y, 46, "190,255,235", 1); }
   for (const s of saws) if (onScr(s.x)) { if (!s.hang) shadowAt(s.x, s.y + 7, 26); ctx.drawImage(SPR.saw[Math.floor(s.angle) % 3], Math.round(s.x - 15), Math.round(s.y - 15)); light(s.x, s.y - 4, 34, "225,235,255", 0.7); }
   for (const z of hazards) if (onScr(z.x, 60)) drawHazard(z);
   for (const e of enemies) if (onScr(e.x)) drawFoe(e);
   if (boss && !boss.dead) drawBoss(boss);
   for (const s of shots) if (onScr(s.x, 60)) drawShot(s);
-  for (const a of player.afterimages) { ctx.globalAlpha = a.life * 0.055; ctx.save(); ctx.translate(Math.floor(a.x + 6), Math.floor(a.y + 24)); ctx.scale(a.facing, 1); ctx.drawImage(tintKing(), -16, -31); ctx.restore(); ctx.globalAlpha = 1; }
+  for (const a of player.afterimages) { ctx.globalAlpha = a.life * 0.055; ctx.save(); ctx.translate(Math.floor(a.x + 6), Math.floor(a.y + 24)); ctx.scale(a.facing, 1); ctx.drawImage(tintKing(), -16, -31 - KT); ctx.restore(); ctx.globalAlpha = 1; }
   light(player.x + 6, player.y + 10, 96, "235,228,205", 0.62);
   drawGhost();
   if (player.onGround) shadowAt(player.x + 6, Math.round(player.y + 23), 18);

@@ -163,7 +163,8 @@ function update() {
   for (const b of barrels) if (!b.broken && atk && rectHit(atk, { x: b.x, y: b.y, w: 14, h: 16 })) {
     b.broken = true; if (player.pogoMode) pogoBounce(-5); addShake(3); spawnParticles(b.x + 7, b.y + 8, "#a9713c", 16, 2.8); spawnParticles(b.x + 7, b.y + 8, "#59606e", 5, 2.4); play("wood");
     const drop = !custom && state.swords.find(s => !s.owned && !s.boss);
-    if (drop) { drop.owned = true; state.equippedSword = drop.id; spawnParticles(b.x + 7, b.y, drop.color, 22, 3.0, { glow: 1, g: 0.02 }); play("sword"); saveGame(); }
+    if (barrelGear(b.x + 7, b.y)) {}
+    else if (drop) { drop.owned = true; state.equippedSword = drop.id; spawnParticles(b.x + 7, b.y, drop.color, 22, 3.0, { glow: 1, g: 0.02 }); play("sword"); saveGame(); }
     else for (let k = 0; k < 4; k++) coinsList.push({ x: b.x + 7, y: b.y, vx: (Math.random() - 0.5) * 3, vy: -2.5 - Math.random() * 1.5, collected: false });
   }
   for (const c of chests) { const box = { x: c.x, y: c.y, w: 18, h: 13 };
@@ -212,7 +213,7 @@ function update() {
     else { state.ng = (state.ng || 0) + 1; state.skins = Object.assign({}, state.skins, { pusty: true }); state.levelIdx = 0; saveGame(); populateLevelSelect(); newRun(0); }      // Nowa Gra+: od początku, ale trudniej
     return;
   }
-  lootStep(); perkFx();
+  lootStep(); gearPopStep(); perkFx();
   for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += p.g; if (--p.life <= 0) particles.splice(i, 1); }
   camLook += (player.facing * 32 - camLook) * 0.035;                       // spokojna kamera: nie szarpie przy odwracaniu
   const tc = clamp(player.x - W * 0.42 + camLook, 0, lvl.length - W);

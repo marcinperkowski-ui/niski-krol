@@ -102,13 +102,13 @@ function diffMove(d) { const v = clamp((state.difficulty === undefined ? 1 : sta
 function diffSync() { const d = D(), i = DIFFS.indexOf(d); document.getElementById("diffName").innerHTML = `<span style="color:${d.c}">${d.name}</span><em>${d.info}</em>`; document.getElementById("dfPrev").disabled = i === 0; document.getElementById("dfNext").disabled = i === DIFFS.length - 1; }
 function menuSetup() {
   applySkin(state.skin); applyMotif();
-  const lab = { btnForge: ["anvil", "Kuźnia", "C"], btnSkills: ["tree", "Skille", "V"], btnInv: ["sword", "Ekwipunek", "I"], btnRestart: ["redo", "Restart", "R"], btnFullscreen: ["full", "Pełny ekran", "F"], btnPause: ["pause", "Pauza", "ESC"] };
+  const lab = { btnForge: ["anvil", "Kuźnia", "C"], btnSkills: ["tree", "Skille", "V"], btnInv: ["sword", "Ekwipunek", "I"], btnLookTop: ["crown", "Wygląd", "L"], btnRestart: ["redo", "Restart", "R"], btnFullscreen: ["full", "Pełny ekran", "F"], btnPause: ["pause", "Pauza", "ESC"] };
   for (const id in lab) document.getElementById(id).innerHTML = `${icon(lab[id][0], 18)}<span>${lab[id][1]}</span><kbd>${lab[id][2]}</kbd>`;
   document.querySelectorAll(".tb").forEach(b => b.innerHTML = icon(b.dataset.i, 64)); const tp = document.getElementById("tPause"); if (tp) tp.innerHTML = icon("pause", 22);
   document.querySelectorAll("[data-icon]").forEach(e => e.insertAdjacentHTML("afterbegin", icon(e.dataset.icon, 22)));
   document.getElementById("chPrev").onclick = () => chapterMove(-1); document.getElementById("chNext").onclick = () => chapterMove(1);
   document.getElementById("dfPrev").onclick = () => diffMove(-1); document.getElementById("dfNext").onclick = () => diffMove(1); diffSync();
-  document.getElementById("btnLook").onclick = () => openLook("startModal"); document.getElementById("btnPauseLook").onclick = () => openLook("pauseModal");
+  document.getElementById("btnLook").onclick = () => openLook("startModal"); document.getElementById("btnLookTop").onclick = openLookTop;
   // "Nowa gra" pyta, zanim skasuje postęp
   const ng = document.getElementById("btnNewGame"), go = ng.onclick, txt = ng.querySelector("span"); let ask = false;
   ng.onclick = () => { if ((state.unlockedLevel > 0 || state.ng) && !ask) { ask = true; txt.textContent = "Na pewno? Postęp zniknie"; setTimeout(() => { ask = false; txt.textContent = "Nowa gra"; }, 3500); return; } ask = false; txt.textContent = "Nowa gra"; state.ng = 0; go(); };

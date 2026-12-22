@@ -286,11 +286,11 @@ const KING_HEAD = [
   "....wwWwww....",
   "......www....."];
 const KPAL = { y: "#e8a92e", Y: "#ffe27a", o: "#9c6417", r: "#e2445c", h: "#3f2430", H: "#6d424c", d: "#141020", e: "#ffe9a6", w: "#aeb9cf", W: "#e6edf8" };
-let SK = {}, tintCache = null;
+let SK = {}, tintCache = null; const KT = 8;          // zapas nad głową na wysokie czapki
 const CLOAK = ["#4a2330", "#74363f", "#9a4a52", "#b96a6a", "#52242f", "#a5803f"];
 function kingFrame(o) {
-  const C = SK.c || CLOAK, F = SK.f || ["#cfd6e4", "#97a2b8"], K = Object.assign({}, KPAL, SK.k);
-  const c = mkC(32, 32), g = c.getContext("2d"), b = o.bob || 0, ln = o.lean || 0, tr = o.trail || 0, ph = o.ph || 0, fl = o.flare || 0;
+  const G = SK.gear, C = G && G.robe ? robePal(G.robe) : SK.c || CLOAK, F = G && G.robe ? [gtone(G.robe.p, 0.45), gtone(G.robe.p, 0.15)] : SK.f || ["#cfd6e4", "#97a2b8"], K = Object.assign({}, KPAL, SK.k, hoodPal(G));
+  const c = mkC(32, 32 + KT), g = c.getContext("2d"); g.translate(0, KT); const b = o.bob || 0, ln = o.lean || 0, tr = o.trail || 0, ph = o.ph || 0, fl = o.flare || 0;
   // buty
   const l = o.legs || [0, 0, 0, 0];
   R(g, "#2a2030", 11 + l[0], 27 - l[1], 4, 4); R(g, "#4a3a4c", 12 + l[0], 27 - l[1], 2, 2);
@@ -308,11 +308,13 @@ function kingFrame(o) {
       R(g, col, x, y);
     }
   }
+  if (G) gearRobe(g, G, o);
   // futrzany kołnierz
   for (let x = 9; x < 23; x++) { R(g, x % 3 ? F[0] : F[1], x + ln, 16 + b, 1, 2 + (x * 7 % 3 === 0 ? 1 : 0)); }
   const hx = 9 + ln + (o.hx || 0), hy = 1 + b + (o.hy || 0);
-  KING_HEAD.forEach((r, y) => { for (let x = 0; x < r.length; x++) { let k = r[x]; if (k === ".") continue; if (o.blink && k === "e") k = y === 9 ? "o" : "d"; if (SK.hat === "santa" && y < 5) continue; R(g, K[k], hx + x, hy + y); } });
+  KING_HEAD.forEach((r, y) => { for (let x = 0; x < r.length; x++) { let k = r[x]; if (k === ".") continue; if (o.blink && k === "e") k = y === 9 ? "o" : "d"; if ((SK.hat === "santa" || gearHidesCrown(G)) && y < 5) continue; R(g, K[k], hx + x, hy + y); } });
   if (SK.hat) skinHat(g, SK.hat, hx, hy, ph);
+  if (G) gearHead(g, G, hx, hy, o);
   return finish(c, 22);
 }
 function kingSet(skin, one) { SK = skin; const o = one ? { idle: [kingFrame({})] } : {

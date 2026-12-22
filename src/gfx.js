@@ -1,11 +1,16 @@
 
 // ---------- MIECZ: w pochwie na złotym pasku, w dłoni tylko podczas walki ----------
+function sheathDraw(g, hx, hy, a, f, S, empty) {     // pochwa na dowolnym płótnie (gra i podgląd w Wygląd)
+  const c = -Math.cos(a) * f, s = Math.sin(a), L = 12, P = (d, n) => [hx + c * d - s * n * f, hy + s * d + Math.abs(c) * n];
+  const ln = (col, a0, a1, n, t) => { const p = P(a0, n), q = P(a1, n); line(g, col, p[0], p[1], q[0], q[1], t); };
+  ln("#05060c", -1, L + 1, -1, 4); ln(S.body, 0, L, 0, 2); ln(S.mid, 0, L - 2, 0, 1); ln(S.m1, L - 2, L, 0, 2); ln(S.m2, 0, 1, 0, 2); ln(S.m1, 6, 6, 0, 2);
+  if (S.kind === "q_orn") { ln(S.m1, 3, 3, 0, 2); ln(S.m2, 9, 9, 0, 1); } else if (S.kind === "q_bone") [2, 4, 8, 10].forEach(d => ln(S.m1, d, d, 1, 1)); else if (S.kind === "q_leath") ln(S.hi, 1, L - 3, -1, 1);
+  if (!empty) { ln("#05060c", -7, -1, -1, 3); ln("#7b5230", -6, -2, 0, 1); ln("#ffe27a", -7, -7, 0, 2); const q = P(-1, -2), h = P(-1, 3); line(g, "#e8a92e", q[0], q[1], h[0], h[1]); const j = P(-2, 0); R(g, getAttackColor(), j[0], j[1]); return j; }
+}
 function drawSheath(empty) {                         // pochwa wisi na biodrze i buja się w biegu
   const f = player.facing, run = player.onGround && Math.abs(player.vx) > 0.5, sw = run ? Math.sin(player.run * 1.57) * 0.16 : Math.sin(time * 0.04) * 0.04, a = player.onGround ? 0.3 + sw : clamp(0.3 - player.vy * 0.09, -0.15, 0.8);
-  const bob = Math.round((player.squashY - 1) * -6), hx = player.x + 6 + f * 3, hy = player.y + 17 + bob, c = -Math.cos(a) * f, s = Math.sin(a), L = 12, P = (d, n) => [hx + c * d - s * n * f, hy + s * d + Math.abs(c) * n];
-  const ln = (col, a0, a1, n, t) => { const p = P(a0, n), q = P(a1, n); line(ctx, col, p[0], p[1], q[0], q[1], t); };
-  ln("#05060c", -1, L + 1, -1, 4); ln("#3a2418", 0, L, 0, 2); ln("#6b4527", 0, L - 2, 0, 1); ln("#e0a43a", L - 2, L, 0, 2); ln("#ffe27a", 0, 1, 0, 2); ln("#e0a43a", 6, 6, 0, 2);
-  if (!empty) { ln("#05060c", -7, -1, -1, 3); ln("#7b5230", -6, -2, 0, 1); ln("#ffe27a", -7, -7, 0, 2); const g = P(-1, -2), h = P(-1, 3); line(ctx, "#e8a92e", g[0], g[1], h[0], h[1]); const j = P(-2, 0); R(ctx, getAttackColor(), j[0], j[1]); if (player.drawn === 0 && (time % 190) < 6) R(ctx, "#fff", j[0] - 1, j[1], 3, 1); }
+  const bob = Math.round((player.squashY - 1) * -6), j = sheathDraw(ctx, player.x + 6 + f * 3, player.y + 17 + bob, a, f, sheathStyle(), empty);
+  if (j && player.drawn === 0 && (time % 190) < 6) R(ctx, "#fff", j[0] - 1, j[1], 3, 1);
   R(ctx, "#ffe27a", player.x + 5 + f, player.y + 17 + bob, 2, 2);                  // klamra
 }
 

@@ -13,7 +13,7 @@ const SKINS = [
   { id: "zloto",  name: "Złoty Król",       cost: 150, info: "Dla bogaczy", c: ["#6b4614", "#a06c1e", "#d49a30", "#ffd96a", "#7c5218", "#fff6cf"], f: ["#fff6cf", "#d9b45a"], k: { h: "#7c5218", H: "#c08a2a", d: "#3a220c", e: "#ffffff", w: "#e8c060", W: "#fff0b0" } },
   { id: "pusty",  name: "Pusty Król",       cost: -1,  info: "Pokonaj Wszebora", c: ["#050409", "#0d0a16", "#181226", "#2c2242", "#030206", "#e6d4ff"], f: ["#b9a2e6", "#6b4ea0"], k: { y: "#b9a2e6", Y: "#ffffff", o: "#6b4ea0", r: "#e6d4ff", h: "#0a0812", H: "#1f1832", d: "#000000", e: "#ffffff", w: "#0d0a16", W: "#2c2242" }, hat: "void" }
 ];
-const skinBy = id => SKINS.find(s => s.id === id) || SKINS[0];
+const skinBy = id => (/^c\d+$/.test(id || "") && charSkin(+id.slice(1))) || SKINS.find(s => s.id === id) || SKINS[0];
 const skinOwned = s => s.cost === 0 || (s.cost < 0 ? (state.ng || 0) > 0 || !!(state.skins || {})[s.id] : !!(state.skins || {})[s.id]);
 function skinHat(g, kind, hx, hy, ph) {              // rysowane na głowie 14x17
   if (kind === "santa") { R(g, "#f7fafd", hx, hy + 4, 13, 3); R(g, "#cfd8e6", hx, hy + 6, 13, 1); for (let i = 0; i < 6; i++) R(g, i < 2 ? "#ee5a55" : "#cf2a34", hx + 1 - i * 0.2, hy + 3 - i, 11 - i * 1.5, 1); R(g, "#a01a26", hx - 1, hy - 1, 4, 3); R(g, "#a01a26", hx - 3, hy + 1, 3, 3); R(g, "#ffffff", hx - 5, hy + 3, 4, 4); R(g, "#cfd8e6", hx - 5, hy + 6, 3, 1); }
@@ -23,8 +23,8 @@ function skinHat(g, kind, hx, hy, ph) {              // rysowane na głowie 14x1
   if (kind === "void") [[1, 3], [6, 5], [11, 3]].forEach(([x, h]) => { for (let i = 0; i < h; i++) R(g, i > h - 2 ? "#ffffff" : "#b9a2e6", hx + x, hy + 1 - i + (h < 4 ? 1 : 0)); });
 }
 let KING = null;
-function applySkin(id) { state.skin = skinBy(id).id; KING = kingSet(skinBy(id)); tintCache = null; }
-const skinPreview = s => pxURL("skin_" + s.id, 32, 32, 3, () => kingSet(s, true).idle[0]);
+function applySkin(id) { const k = skinBy(id); state.skin = k.id; KING = kingSet(k); SHEATH = (k.gear && k.gear.sheath) || null; tintCache = null; }
+const skinPreview = s => pxURL("skin_" + gearKey(s), 32, 36, 3, g => { g.drawImage(kingSet(s, true).idle[0], 0, 4 - KT); });
 
 // Motyw: kolor menu + filtr barw całej gry
 const MOTIFS = [
@@ -49,6 +49,7 @@ function gradeView() { const m = motif().grade; if (!m) return; view.globalCompo
 // Garderoba
 let lookFrom = "startModal";
 function openLook(from) { lookFrom = from; showModal("look"); }
+window.openLookTop = () => openLook(activeModal === "look" ? lookFrom : null);
 window.closeLook = () => showModal(lookFrom);
 window.pickSkin = id => {
   const s = skinBy(id); if (!skinOwned(s)) { if (s.cost < 0 || state.coins < s.cost) return; state.coins -= s.cost; state.skins = Object.assign({}, state.skins, { [id]: true }); play("sword"); } else play("click");
@@ -59,7 +60,8 @@ function renderLook(box) {
   box.innerHTML = `
     <div class="modal-header"><h2>${icon("crown", 30)} Wygląd</h2><span class="purse">${price(state.coins, true)}</span><button class="stone-btn" onclick="closeLook()">✕ [ESC]</button></div>
     <div class="look"><div><canvas id="lookCanvas" width="72" height="84" aria-label="Podgląd króla"></canvas><h3>${skinBy(state.skin).name}</h3></div>
-      <div class="skins">${SKINS.map(s => { const own = skinOwned(s), on = skinBy(state.skin) === s, can = own || (s.cost > 0 && state.coins >= s.cost); return `<button class="skin ${on ? "equipped" : ""} ${own ? "" : "locked"}" onclick="pickSkin('${s.id}')" ${can ? "" : "disabled"} title="${s.name}">${pxImg(skinPreview(s), 64)}<b>${s.name}</b><small>${on ? "Założony" : own ? s.info : s.cost < 0 ? icon("lock", 14) + " " + s.info : price(s.cost, can)}</small></button>`; }).join("")}</div></div>
+      <div class="look-r"><div class="tabs"><button class="stone-btn ${lookTab === "ready" ? "on" : ""}" onclick="lookSetTab('ready')">Gotowe postacie</button><button class="stone-btn ${lookTab === "own" ? "on" : ""}" onclick="lookSetTab('own')">Moje postacie</button></div>
+      ${lookTab === "own" ? renderOwn() : `<div class="skins">${SKINS.map(s => { const own = skinOwned(s), on = skinBy(state.skin) === s, can = own || (s.cost > 0 && state.coins >= s.cost); return `<button class="skin ${on ? "equipped" : ""} ${own ? "" : "locked"}" onclick="pickSkin('${s.id}')" ${can ? "" : "disabled"} title="${s.name}">${pxImg(skinPreview(s), 64)}<b>${s.name}</b><small>${on ? "Założony" : own ? s.info : s.cost < 0 ? icon("lock", 14) + " " + s.info : price(s.cost, can)}</small></button>`; }).join("")}</div>`}</div></div>
     <h3 class="sect">Motyw kolorów: ${motif().name}</h3>
     <div class="motifs">${MOTIFS.map(m => `<button class="skin ${motif() === m ? "equipped" : ""}" onclick="pickMotif('${m.id}')"><span class="sw"><i style="background:${m.dark}"></i><i style="background:${m.mid}"></i><i style="background:${m.ac}"></i></span><small>${m.name}</small></button>`).join("")}</div>`;
   drawLook();
@@ -68,5 +70,6 @@ function drawLook() {
   const cv = document.getElementById("lookCanvas"); if (!cv) return; const g = cv.getContext("2d"), m = motif(); g.imageSmoothingEnabled = false;
   R(g, "#0a1014", 0, 0, 72, 84); g.globalAlpha = 0.5; g.globalCompositeOperation = "lighter"; g.drawImage(lightSprite(hexRGB(m.ac).join(",")), -14, 0, 100, 90); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
   R(g, "#1c2427", 12, 70, 48, 14); R(g, m.mid, 12, 70, 48, 1); R(g, m.ac, 16, 73, 40, 1);
-  const k = Math.floor(time / 170) % 4, f = k === 1 || k === 2 ? KING.run[(time >> 2) % 8] : k === 3 && time % 170 < 30 ? KING.atk[clamp((time % 170) / 10 | 0, 0, 2)] : KING.idle[[0,0,1,1,2,2,3,3,4,4,0,5][(time >> 3) % 12]]; g.drawImage(f, 4, 7, 64, 64);
+  const k = Math.floor(time / 170) % 4, f = k === 1 || k === 2 ? KING.run[(time >> 2) % 8] : k === 3 && time % 170 < 30 ? KING.atk[clamp((time % 170) / 10 | 0, 0, 2)] : KING.idle[[0,0,1,1,2,2,3,3,4,4,0,5][(time >> 3) % 12]]; const oy = 13 - KT * 2; g.drawImage(f, 4, oy, 64, 64 + KT * 2);
+  if (lookTab === "own" && skinBy(state.skin).custom) { g.save(); g.translate(4, oy); g.scale(2, 2); sheathDraw(g, 19, 24 + KT, 0.3 + Math.sin(time * 0.04) * 0.04, 1, sheathStyle(), false); g.restore(); }      // pochwa tylko w podglądzie własnej postaci
 }

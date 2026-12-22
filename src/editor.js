@@ -93,7 +93,7 @@ function drawSpawner(s) {
 }
 function drawGhost() {
   if (!custom || paused || custom.from !== null || !custom.map.ghost) return; const g = custom.map.ghost, i = Math.floor(runT / 3) * 3; if (i + 2 >= g.length) return;
-  ctx.globalAlpha = 0.4; ctx.save(); ctx.translate(g[i] + 6, g[i + 1] + 24); ctx.scale(g[i + 2], 1); ctx.drawImage(tintKing(), -16, -31); ctx.restore(); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.4; ctx.save(); ctx.translate(g[i] + 6, g[i + 1] + 24); ctx.scale(g[i + 2], 1); ctx.drawImage(tintKing(), -16, -31 - KT); ctx.restore(); ctx.globalAlpha = 1;
 }
 function playMap(m, from = null) { parkour = null; splats = []; dim = 0; custom = { map: m, from, total: 0, got: 0 }; lvlSeed = m.seed; initLevel(state.levelIdx); showModal(null); }
 function leaveCustom() { if (custom) { custom = null; newRun(state.levelIdx); } }
