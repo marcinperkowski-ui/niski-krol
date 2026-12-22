@@ -29,9 +29,9 @@ function bgLayer(theme, n) {                        // warstwy groty: 0 najdalej
   const spk = []; const put = (k, len, wid) => { let x = r() * BGW; for (let i = 0; i < k; i++) { x += r() < 0.35 ? BGW / k * 2.2 : 9 + r() * 16; spk.push([x % BGW, wid * (0.45 + r() * 0.9), len * (0.2 + r() * r() * 1.2), (r() - 0.5) * 5]); } };   // sople rosną kępami
   put([34, 30, 24, 20][n], [62, 66, 60, 38][n], [6, 7, 9, 10][n]); const down = spk.splice(0); put([22, 18, 12, 0][n], [36, 40, 34, 1][n], [8, 9, 11, 1][n]); const up = spk.splice(0);
   const peak = (arr, x) => { let m = 0; for (const [sx, w, l] of arr) { let d = Math.abs(x - sx); d = Math.min(d, BGW - d); if (d < w) m = Math.max(m, l * Math.pow(1 - d / w, 1.35)); } return m; };
-  const S = new Uint8Array(BGW * H), hgt = new Float32Array(BGW * (H + 1)), bot = [];
+  const S = new Uint8Array(BGW * H), hgt = new Float32Array(BGW * (H + 1)), bot = [], tops = [];
   for (let x = 0; x < BGW; x++) {
-    const a = [34, 22, 12, 5][n] + N(x, 0, 120, 60) * [52, 46, 36, 14][n] + N(x, 40, 24, 60) * 11 + peak(down, x), b = [196, 208, 222, 262][n] - N(x, 90, 160, 60) * [52, 46, 34, 14][n] + N(x, 140, 20, 60) * 8 - peak(up, x); bot.push(b);
+    const a = [34, 22, 12, 5][n] + N(x, 0, 120, 60) * [52, 46, 36, 14][n] + N(x, 40, 24, 60) * 11 + peak(down, x), b = [196, 208, 222, 262][n] - N(x, 90, 160, 60) * [52, 46, 34, 14][n] + N(x, 140, 20, 60) * 8 - peak(up, x); bot.push(b); tops.push(a);
     for (let y = 0; y < H; y++) {
       let s = y < a || y > b;
       if (!s) for (const [px, w, f] of pil) { let d = x - px - (N(f, y, 40, 44) - 0.5) * 22; if (d > BGW / 2) d -= BGW; if (d < -BGW / 2) d += BGW; const k = Math.abs(y - 140) / 130, hw = w * (0.55 + 2.1 * Math.pow(k, 2.6)) + (N(x * 0.02 + f, y, 40, 9) - 0.5) * 7; if (Math.abs(d) < hw) { s = true; break; } }
@@ -49,7 +49,8 @@ function bgLayer(theme, n) {                        // warstwy groty: 0 najdalej
   }
   g.putImageData(im, 0, 0);
   // kryształy i kolonie świecących grzybów na półkach skalnych
-  if (n < 3) for (let k = 0; k < [10, 9, 5][n]; k++) {
+  const CR = CRYS[theme], many = theme === "red" || theme === "blue";
+  if (n < 3) for (let k = 0; k < [10, 9, 5][n] + (many ? [6, 5, 3][n] : 0); k++) {
     const x = Math.floor(r() * BGW), y = Math.round(bot[x]); if (y < 110 || y > 262 || x < 12 || x > BGW - 12) continue; const R2 = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(a | 0, b | 0, w, h); }, C = a => `rgba(${T.glowRGB},${a})`;
     if (theme === "void") {
       const HU = [["125,95,230", "205,180", "255", "18,13,38"], ["235,105,205", "255,190", "238", "38,12,32"], ["80,205,240", "180,245", "255", "8,26,40"], ["110,130,245", "185,200", "255", "14,18,44"]], base = (r() * 4) | 0;
@@ -63,8 +64,12 @@ function bgLayer(theme, n) {                        // warstwy groty: 0 najdalej
         R2(rim(0.85), cx - cw + 1, by, cw * 2 - 2, 2); for (let q = -cw + 2; q < cw - 1; q += 2) R2(dk(0.8), cx + q, by + 1, 1, 1);   // blaszki pod kapeluszem
         if (s > 0.55) [[-0.4, 0.55], [0.05, 0.8], [0.4, 0.5]].forEach(([ox, oy], q) => R2(q % 2 ? hl + "0.85)" : "rgba(255,255,255,0.8)", cx + ox * cw, by - oy * ch, q === 1 ? 2 : 1, 1));
       });
-    } else if (k % 2) [[0, 1], [4, 0.65], [-4, 0.5]].forEach(([o, s]) => { const h = (8 + n * 4) * s; for (let i = 0; i < h; i++) { const w = Math.max(1, Math.round(4 * s * (1 - i / h))); R2(C(0.28), x + o + o * i * 0.06, y + 2 - i, w, 1); R2(C(0.6), x + o + o * i * 0.06, y + 2 - i, 1, 1); } });
+    } else if (CR && (many ? k % 3 !== 2 : k % 4 === 1)) { const v = r() < 0.45 ? k % 4 : (r() * 4) | 0; crystals(g, x, y + 2, -1, CR[v], [0.55, 0.75, 1][n] * (many ? 1 : 0.75), r, [0.6, 0.8, 1][n]); }
+    else if (k % 2) [[0, 1], [4, 0.65], [-4, 0.5]].forEach(([o, s]) => { const h = (8 + n * 4) * s; for (let i = 0; i < h; i++) { const w = Math.max(1, Math.round(4 * s * (1 - i / h))); R2(C(0.28), x + o + o * i * 0.06, y + 2 - i, w, 1); R2(C(0.6), x + o + o * i * 0.06, y + 2 - i, 1, 1); } });
     else [[0, 5], [5, 3], [-6, 4], [9, 2]].forEach(([o, h]) => { const yy = Math.round(bot[clamp(x + o, 0, BGW - 1)]); R2(C(0.25), x + o, yy - h, 1, h); R2(C(0.6), x + o - 2, yy - h, 5, 1); R2(C(0.85), x + o - 1, yy - h - 1, 3, 1); });
+  }
+  if (n < 3 && CR) for (let k = 0; k < (many ? [7, 6, 4][n] : [2, 2, 1][n]); k++) {      // kryształy zwisające ze sklepienia
+    const x = 12 + Math.floor(r() * (BGW - 24)), y = Math.round(tops[x]); if (y < 6 || y > 130) continue; crystals(g, x, y - 2, 1, CR[(r() * 4) | 0], [0.5, 0.7, 0.9][n] * (many ? 1 : 0.7), r, [0.6, 0.8, 1][n]);
   }
   c.falls = []; if (n === 1 || n === 2) for (let k = 0; k < 2; k++) { for (let q = 0; q < 40; q++) { const x = 20 + Math.floor(r() * (BGW - 40)); let y = 0; while (y < H && S[y * BGW + x]) y++; let y1 = y; while (y1 < H && !S[y1 * BGW + x]) y1++; if (y1 - y > 80 && y < 90) { c.falls.push([x, y - 3, y1 + 3, 3 + (r() * 3 | 0)]); break; } } }
   return c;
@@ -78,7 +83,33 @@ function bgSky(theme) {
   }
   return c;
 }
-function getBG(theme) { return bgCache[theme] || (bgCache[theme] = { sky: bgSky(theme), l: [0, 1, 2, 3].map(n => bgLayer(theme, n)) }); }
+// Strop nad całą mapą: skała z soplami, mchem i kryształami. Rysowany na pierwszym planie, zawija się co BGW pikseli.
+function bgCeil(theme) {
+  const T = THEMES[theme], CH = 64, c = mkC(BGW, CH), g = c.getContext("2d"), r = rng(theme.length * 13 + 5), N = noise2(theme.length * 7 + 91), spk = [];
+  let sx = r() * BGW; for (let i = 0; i < 52; i++) { sx += r() < 0.3 ? 36 + r() * 60 : 5 + r() * 13; spk.push([sx % BGW, 3 + r() * 6, 6 + r() * r() * 30]); }
+  const bot = new Float32Array(BGW);
+  for (let x = 0; x < BGW; x++) { let m = 0; for (const [px, w, l] of spk) { let d = Math.abs(x - px); d = Math.min(d, BGW - d); if (d < w) m = Math.max(m, l * Math.pow(1 - d / w, 1.25)); } bot[x] = 17 + N(x, 0, 80, 40) * 12 + N(x, 30, 14, 40) * 3 + m; }
+  const im = g.createImageData(BGW, CH), D = im.data, st = T.st.map(hexRGB), lo = hexRGB(T.lo), ed = hexRGB(T.edge), hi = hexRGB(T.hi), off = Array.from({ length: 9 }, () => r() * 20 | 0), bw = Array.from({ length: 9 }, () => 12 + (r() * 9 | 0));
+  for (let x = 0; x < BGW; x++) { const b = Math.floor(bot[x]), sl = bot[(x + 1) % BGW] - bot[(x + BGW - 1) % BGW];
+    for (let y = 0; y <= Math.min(CH - 1, b); y++) { const i = (y * BGW + x) * 4; let col;
+      if (y === b) col = [3, 5, 9];
+      else { const row = (y + 3) / 7 | 0, cx = x + off[row % 9], cell = cx / bw[row % 9] | 0, mort = (y + 3) % 7 === 0 || cx % bw[row % 9] === 0; col = mort ? lo : st[(cell * 7 + row * 3) % 4];
+        let k = 0.62 + 0.5 * Math.min(1, y / 22) + (BAYER[(x & 3) + (y & 3) * 4] / 16 - 0.5) * 0.08; if (y >= b - 2) { const t = y === b - 1 ? 0.85 : 0.45; col = col.map((v, q) => v + (ed[q] - v) * t); k = 1; } else if (y > 18) { if (sl < -0.5) k *= 1.18; else if (sl > 0.5) k *= 0.78; }
+        col = col.map(v => v * k); if (y < 4) col = col.map((v, q) => v * 0.6 + lo[q] * 0.1); }
+      D[i] = col[0]; D[i + 1] = col[1]; D[i + 2] = col[2]; D[i + 3] = 255; } }
+  g.putImageData(im, 0, 0);
+  const R2 = (cl, x, y, w, h) => { g.fillStyle = cl; g.fillRect(x | 0, y | 0, w, h); };
+  for (let x = 0; x < BGW; x += 2 + r() * 7) { const b = Math.floor(bot[x | 0]); if (bot[x | 0] > 34) continue; R2(T.moss[1], x, b - 1, 2 + (r() * 3 | 0), 2); R2(T.moss[2], x, b - 1, 1, 1); if (r() < 0.35) { const l = 2 + r() * 6 | 0; R2(T.moss[0], x, b, 1, l); R2(T.moss[1], x, b, 1, l - 1); } }
+  for (let x = 0; x < BGW; x += 9 + r() * 14) { const b = Math.floor(bot[x | 0]); R2(T.hi, x, b - 3, 2, 1); }
+  const CR = CRYS[theme];
+  for (let k = 0; k < (CR ? (theme === "green" ? 6 : 14) : 8); k++) { const x = 10 + r() * (BGW - 20) | 0, b = Math.floor(bot[x]); if (b > 36) continue;
+    if (CR) crystals(g, x, b - 1, 1, CR[(r() * 4) | 0], 0.55 + r() * 0.3, r, 1);
+    else { R2(T.glow, x, b, 1, 3); R2(T.flower[0], x - 1, b + 3, 3, 2); R2("#ffffff", x, b + 3, 1, 1); } }
+  if (theme === "red") for (let k = 0; k < 18; k++) { let x = r() * BGW, y = 2 + r() * 6; for (let i = 0; i < 6 + r() * 8; i++) { if (y >= bot[x | 0] - 2) break; R2(i % 3 ? "#b5421c" : "#ff8a2c", x, y, 1, 1); x += (r() - 0.5) * 2; y += 0.8; } }
+  if (theme === "blue") for (let x = 0; x < BGW; x += 6 + r() * 16) { const b = Math.floor(bot[x | 0]); R2("#c4f3ff", x, b, 1, 1 + (r() * 2 | 0)); }
+  return c;
+}
+function getBG(theme) { return bgCache[theme] || (bgCache[theme] = { sky: bgSky(theme), l: [0, 1, 2, 3].map(n => bgLayer(theme, n)), ceil: bgCeil(theme) }); }
 
 // Jeden generator kamienia dla całego poziomu (ziemia, półki, windy, mosty), więc wszystko do siebie pasuje
 const PAD = 16;
@@ -177,7 +208,8 @@ function growPlants(x0, x1, y, seed, small) {       // kępy zamiast równego tr
       else if (k < 0.82) plants.push({ ...o, t: "bell", h: 13 + r() * 12 });
       else if (k < 0.93) plants.push({ ...o, t: "fern", h: 10 + r() * 8 });
       else plants.push({ ...o, t: "bush", h: 8 + r() * 4 });
-    } else if (k < 0.36) plants.push({ ...o, t: "fern", h: 11 + r() * 9 });
+    } else if (r() < (themeKey(parkour ? themeAt(x) : TH) === "green" ? 0.08 : 0.26)) plants.push({ ...o, t: "crystal", ct: themeKey(parkour ? themeAt(x) : TH), cv: (r() * 8) | 0, front: r() < 0.2 });
+    else if (k < 0.36) plants.push({ ...o, t: "fern", h: 11 + r() * 9 });
     else if (k < 0.6) plants.push({ ...o, t: "bell", h: 13 + r() * 13 });
     else if (k < 0.78) plants.push({ ...o, t: "shroom", h: 4 + r() * 6 });
     else if (k < 0.9) plants.push({ ...o, t: "reed", h: 17 + r() * 13 });

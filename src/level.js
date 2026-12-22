@@ -91,7 +91,7 @@ function initLevel(idx) {
   Object.assign(player, { x: 55, y: GROUND_BASE - 24, vx: 0, vy: 0, invuln: 0, dashTimer: 0, atkTimer: 0, combo: 0, afterimages: [], safeX: 55, safeY: GROUND_BASE - 24, facing: 1, slow: 0, lock: 0, wall: 0, saved: false, drawn: 0, ground: null });
   player.maxHp = maxMasks(); player.hp = player.maxHp;
   platforms = []; movingPlatforms = []; bridges = []; saws = []; enemies = []; barrels = []; chests = []; springs = [];
-  coinsList = []; soulOrbs = []; waves = []; particles = []; plants = []; vines = []; props = []; shots = []; hazards = [];
+  coinsList = []; soulOrbs = []; waves = []; particles = []; plants = []; vines = []; props = []; shots = []; hazards = []; loot = [];
   boss = null; wantGate = false; camX = 0; camLook = 32; titleT = 190; fade = 1; runT = 0;
   (custom ? genCustom : parkour ? genParkour : genLevel)(r, lvl, idx);
   if (isCamp()) props.push({ t: "col", x: gateX - 120, y: GROUND_BASE, seed: idx + 500 }, { t: "col", x: gateX + 62, y: GROUND_BASE, seed: idx + 600 }); props.push({ t: "lamp", x: gateX - 26, y: GROUND_BASE });

@@ -59,7 +59,7 @@ function touchSetup() {
 }
 // wszystko ciężkie dzieje się na ekranie wczytywania, potem gra już nic dużego nie generuje
 function preload(done) {
-  const jobs = [], bar = document.getElementById("loadBar"); for (const t of Object.keys(THEMES)) { const l = []; for (let n = 0; n < 4; n++) jobs.push(() => l.push(bgLayer(t, n))); jobs.push(() => { bgCache[t] = { sky: bgSky(t), l }; }); for (const f in FOE) jobs.push(() => foeSprites(f, t)); } let i = 0;
+  const jobs = [], bar = document.getElementById("loadBar"); for (const t of Object.keys(THEMES)) { const l = []; for (let n = 0; n < 4; n++) jobs.push(() => l.push(bgLayer(t, n))); jobs.push(() => { bgCache[t] = { sky: bgSky(t), l, ceil: bgCeil(t) }; }); for (const f in FOE) jobs.push(() => foeSprites(f, t)); } let i = 0;
   const step = () => { const t = performance.now(); while (i < jobs.length && performance.now() - t < 24) jobs[i++](); bar.style.width = i / jobs.length * 100 + "%"; if (i < jobs.length) setTimeout(step, 0); else setTimeout(done, 0); }; setTimeout(step, 30);
 }
 let errN = 0;

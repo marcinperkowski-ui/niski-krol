@@ -40,23 +40,24 @@ const VSHROOM = [0, 1, 2, 3, 4, 5, 6, 7].map(v => {
 function drawPlant(p) {
   if (p.th) TH = p.th;
   const M = TH.moss, x = p.x, y = p.y, b = p.b;
-  if (p.t === "blade") { ctx.fillStyle = M[p.c]; for (let i = 0; i < p.h; i++) { const q = i / Math.max(6, p.h); ctx.fillRect(Math.round(x + (p.lean + b) * q * q), y - 1 - i, i < p.h * 0.35 && p.h > 8 ? 2 : 1, 1); } if (p.c === 3 && p.h > 8 && !p.cut) R(ctx, TH.flower[0], x + (p.lean + b) * 0.9, y - p.h - 1); return; }
+  if (p.t === "blade") { ctx.fillStyle = M[p.c]; for (let i = 0; i < p.h; i++) { const q = i / Math.max(6, p.h); ctx.fillRect(Math.round(x + (p.lean + b) * q * q), y - 1 - i, i < p.h * 0.35 && p.h > 8 ? 2 : 1, 1); } if (p.c === 3 && p.h > 8 && !p.cut) R(ctx, flo(x)[0], x + (p.lean + b) * 0.9, y - p.h - 1); return; }
+  if (p.t === "crystal") { const s = crysSpr(p.ct, p.cv); ctx.drawImage(s, Math.round(x - 15), y - 31); light(x, y - 10, 34, s.rgb, 0.55 + Math.sin(time * 0.04 + p.ph) * 0.08); return; }
   if (p.t === "vshroom") { const s = VSHROOM[p.v0 || 0]; ctx.drawImage(s, Math.round(x - 16 + b * 0.35), y - 29); light(x, y - 15, 34, s.rgb, 0.55); return; }
   if (p.cut) { R(ctx, M[1], x, y - 3, 2, 3); return; }
   if (p.t === "fern") for (let f = -2.5; f <= 2.5; f++) {      // pióropusz łukowatych liści
     const L = p.h * (1.25 - Math.abs(f) * 0.07), sd = f < 0 ? -1 : 1;
     for (let i = 0; i < L; i++) { const q = i / L, fx = x + f * 1.1 + sd * q * q * L * (0.25 + Math.abs(f) * 0.3) + b * q * q, fy = y - Math.sin(q * (1.5 + Math.abs(f) * 0.32)) * L * 0.95; R(ctx, M[1], fx, fy); if (q > 0.15 && i % 2 === 0) { const l = q < 0.6 ? 2 : 1; for (let k = 1; k <= l; k++) { R(ctx, M[k === 1 ? 2 : 1], fx - k, fy + k); R(ctx, M[k === 1 && sd > 0 ? 3 : 2], fx + k, fy + k); } } } }
-  else if (p.t === "bell") { let tx = x, ty = y; for (let i = 0; i < p.h; i++) { const q = i / p.h; tx = x + (b + 3) * q * q; ty = y - i; R(ctx, M[2], tx, ty); if (i === (p.h * 0.4 | 0)) { R(ctx, M[2], tx - 3, ty, 3, 1); R(ctx, M[3], tx + 1, ty - 1, 3, 1); } } R(ctx, TH.flower[1], tx, ty, 4, 2); R(ctx, TH.flower[1], tx - 1, ty + 2, 6, 2); R(ctx, TH.flower[0], tx, ty + 4, 1, 1); R(ctx, TH.flower[0], tx + 3, ty + 4, 1, 1); R(ctx, "#fff", tx + 1, ty + 2, 2, 2); light(tx + 2, ty + 3, 30, TH.glowRGB, 0.55 + Math.sin(time * 0.05 + p.ph) * 0.12); }
-  else if (p.t === "shroom") { const vd = TH === THEMES.void, V = VPAL[((p.seed || 0) * 4 | 0) % 4]; [[0, 1], [5, 0.6], [-4, 0.45]].forEach(([o, s]) => { const h = Math.round(p.h * s) + 1, w = Math.round(4 * s) + 1; R(ctx, vd ? V[1] : "#cfc6b0", x + o, y - h, s > 0.9 ? 2 : 1, h); if (vd) { R(ctx, V[3], x + o - w + 1, y - h, w * 2 - 1, 1); R(ctx, V[5], x + o - w, y - h - 2, w * 2 + 1, 2); R(ctx, V[2], x + o - w + 1, y - h - 3, w * 2 - 1, 1); if (w >= 3) R(ctx, "#ffffff", x + o - 1, y - h - 2, 2, 1); } else { R(ctx, TH.moss[0], x + o - w, y - h, w * 2 + 1, 1); R(ctx, TH.glow, x + o - w, y - h - 1, w * 2 + 1, 1); R(ctx, TH.flower[0], x + o - w + 1, y - h - 2, w * 2 - 1, 1); } if (s > 0.9) light(x + o, y - h, 26, vd ? V[8] : TH.glowRGB, 0.5); }); }
+  else if (p.t === "bell") { let tx = x, ty = y; for (let i = 0; i < p.h; i++) { const q = i / p.h; tx = x + (b + 3) * q * q; ty = y - i; R(ctx, M[2], tx, ty); if (i === (p.h * 0.4 | 0)) { R(ctx, M[2], tx - 3, ty, 3, 1); R(ctx, M[3], tx + 1, ty - 1, 3, 1); } } const F = flo(x); R(ctx, F[1], tx, ty, 4, 2); R(ctx, F[1], tx - 1, ty + 2, 6, 2); R(ctx, F[0], tx, ty + 4, 1, 1); R(ctx, F[0], tx + 3, ty + 4, 1, 1); R(ctx, "#fff", tx + 1, ty + 2, 2, 2); light(tx + 2, ty + 3, 30, F[2], 0.55 + Math.sin(time * 0.05 + p.ph) * 0.12); }
+  else if (p.t === "shroom") { const vd = TH === THEMES.void, V = VPAL[((p.seed || 0) * 4 | 0) % 4], F = flo(x); [[0, 1], [5, 0.6], [-4, 0.45]].forEach(([o, s]) => { const h = Math.round(p.h * s) + 1, w = Math.round(4 * s) + 1; R(ctx, vd ? V[1] : "#cfc6b0", x + o, y - h, s > 0.9 ? 2 : 1, h); if (vd) { R(ctx, V[3], x + o - w + 1, y - h, w * 2 - 1, 1); R(ctx, V[5], x + o - w, y - h - 2, w * 2 + 1, 2); R(ctx, V[2], x + o - w + 1, y - h - 3, w * 2 - 1, 1); if (w >= 3) R(ctx, "#ffffff", x + o - 1, y - h - 2, 2, 1); } else { R(ctx, TH.moss[0], x + o - w, y - h, w * 2 + 1, 1); R(ctx, F[1], x + o - w, y - h - 1, w * 2 + 1, 1); R(ctx, F[0], x + o - w + 1, y - h - 2, w * 2 - 1, 1); } if (s > 0.9) light(x + o, y - h, 26, vd ? V[8] : F[2], 0.5); }); }
   else if (p.t === "reed") for (let k = -1; k <= 1; k++) { const h = p.h * (1 - Math.abs(k) * 0.22); for (let i = 0; i < h; i++) { const q = i / h; R(ctx, M[k === 0 ? 2 : 1], x + k * 3 + (b * 1.3 + k * 4) * q * q, y - i); } const tx = x + k * 3 + b * 1.3 + k * 4; R(ctx, "#6d4a30", tx - 0.5, y - h - 4, 2, 5); R(ctx, "#a87a4c", tx - 0.5, y - h - 4, 1, 4); }
   else { const s = b * 0.4, hh = p.h;                 // krzak z kępek liści
-    [[-7, 0.35, 5], [6, 0.35, 6], [-1, 0.62, 7]].forEach(([o, u, w], n) => { const cx = x + o + s * u, cy = y - hh * u; blob(ctx, "#05080a", cx, cy, w + 1, hh * 0.42 + 1); blob(ctx, M[0], cx, cy, w, hh * 0.42); blob(ctx, M[1], cx - 1, cy - 1.5, w - 1.5, hh * 0.3); for (let k = 0; k < 6; k++) { const a = k * 2.4 + n * 2 + p.seed * 9, lx = cx + Math.cos(a) * w * 0.65, ly = cy - 1 + Math.sin(a) * hh * 0.24; R(ctx, M[k % 2 ? 3 : 2], lx, ly); R(ctx, M[2], lx + 1, ly + 1); R(ctx, M[2], lx - 1, ly + 1); } }); if (p.seed > 0.5) [[-6, 0.5], [2, 0.85], [8, 0.45]].forEach(([i, u]) => { R(ctx, TH.flower[1], x + i + s, y - hh * u, 2, 2); R(ctx, "#fff", x + i + s, y - hh * u); }); }
+    [[-7, 0.35, 5], [6, 0.35, 6], [-1, 0.62, 7]].forEach(([o, u, w], n) => { const cx = x + o + s * u, cy = y - hh * u; blob(ctx, "#05080a", cx, cy, w + 1, hh * 0.42 + 1); blob(ctx, M[0], cx, cy, w, hh * 0.42); blob(ctx, M[1], cx - 1, cy - 1.5, w - 1.5, hh * 0.3); for (let k = 0; k < 6; k++) { const a = k * 2.4 + n * 2 + p.seed * 9, lx = cx + Math.cos(a) * w * 0.65, ly = cy - 1 + Math.sin(a) * hh * 0.24; R(ctx, M[k % 2 ? 3 : 2], lx, ly); R(ctx, M[2], lx + 1, ly + 1); R(ctx, M[2], lx - 1, ly + 1); } }); if (p.seed > 0.5) [[-6, 0.5], [2, 0.85], [8, 0.45]].forEach(([i, u]) => { R(ctx, flo(x)[1], x + i + s, y - hh * u, 2, 2); R(ctx, "#fff", x + i + s, y - hh * u); }); }
 }
 function drawVine(v) {
   if (v.th) TH = v.th;
   let ex = v.x, ey = v.y;
   for (let i = 0; i < v.len; i++) { const q = i / v.len; ex = v.x + v.b * 1.5 * q * q + Math.sin(i * 0.22 + v.ph) * 1.6 * q; ey = v.y + i; R(ctx, TH.moss[i < 4 ? 0 : 1], ex, ey); if (i % 5 === 2) { const s = i % 10 === 2; R(ctx, TH.moss[2], s ? ex - 2 : ex + 1, ey, 2, 1); R(ctx, TH.moss[s ? 3 : 1], s ? ex - 2 : ex + 2, ey + 1); } }
-  if (v.bud && v.len > 16) { R(ctx, TH.flower[1], ex - 1, ey, 3, 3); R(ctx, "#fff", ex, ey + 1); light(ex, ey, 24, TH.glowRGB, 0.5); }
+  if (v.bud && v.len > 16) { const F = flo(v.x); R(ctx, F[1], ex - 1, ey, 3, 3); R(ctx, "#fff", ex, ey + 1); light(ex, ey, 24, F[2], 0.5); }
 }
 function drawRope(b) {                               // most linowy: drewno w barwach krainy, kamienne słupy
   const n = Math.round(b.w / 8), W1 = mix("#6a4a30", TH.st[1], 0.45), W2 = mix("#573b28", TH.st[2], 0.45), WH = mix("#a07a4e", TH.edge, 0.35), RP = mix("#6b5436", TH.moss[1], 0.5);
@@ -85,9 +86,13 @@ function kingSprite() {
 }
 function drawSword(a, len) {                       // ostrze w dłoni, kąt liczony od przodu
   const f = player.facing, hx = player.x + 6 + f * 5, hy = player.y + 17, c = Math.cos(a) * f, s = Math.sin(a), col = getAttackColor();
+  const sh = getCurrentSword().shape; if (sh === "lance") len += 6; if (sh === "axe") len += 2;
   line(ctx, "#05060c", hx, hy + 1, hx + c * len, hy + 1 + s * len, 2);
   line(ctx, col, hx + c * 3, hy + s * 3, hx + c * (len - 5), hy + s * (len - 5), 2); line(ctx, "#ffffff", hx + c * 4, hy + s * 4, hx + c * len, hy + s * len);
   line(ctx, "#e8a92e", hx + c * 3 - s * 3, hy + s * 3 + c * f * 3 * f, hx + c * 3 + s * 3, hy + s * 3 - c * 3, 1); R(ctx, "#6b4527", hx, hy, 2, 2);
+  if (sh === "axe") { const ax = hx + c * (len - 4), ay = hy + s * (len - 4); line(ctx, "#05060c", ax, ay, ax - s * f * 7, ay + c * f * 7, 4); line(ctx, col, ax, ay, ax - s * f * 6, ay + c * f * 6, 2); }
+  else if (sh === "lantern") { blob(ctx, "#baffec", hx + c * 2, hy + s * 2, 1.6, 1.6); light(hx, hy, 26, "120,255,230", 0.5); }
+  else if (sh === "flame" && time % 3 === 0) particles.push({ x: hx + c * len * Math.random(), y: hy + s * len * Math.random(), vx: 0, vy: -0.5, life: 10, color: "#ffb35c", size: 1, g: 0, glow: 1 });
 }
 function drawKing() {
   const spr = kingSprite(), cx = Math.floor(player.x + 6), cy = Math.floor(player.y + 24), q = 1 - player.atkTimer / 9;
@@ -154,6 +159,7 @@ function draw() {
   for (const s of saws) if (s.hang && onScr(s.x)) drawChain(s.x - 1, 0, s.y - 2);
   if (isCamp()) drawForge(forgeX, GROUND_BASE - 28); drawGate(gateX, GROUND_BASE - 32);
   for (const v of vines) if (onScr(v.x)) drawVine(v); TH = THEMES[themeName()];
+  { const x0 = Math.floor(camX / BGW) * BGW; for (const [t, a] of SETS) { const cl = getBG(t).ceil; ctx.globalAlpha = a; ctx.drawImage(cl, x0, -1); ctx.drawImage(cl, x0 + BGW, -1); } ctx.globalAlpha = 1; }      // strop
   for (const p of plants) if (!p.front && onScr(p.x)) drawPlant(p); TH = THEMES[themeName()];
   for (const p of platforms) if (p.img && !p.off && p.x < camX + W + 10 && p.x + p.w > camX - 10) { ctx.drawImage(p.img, Math.round(p.x) - PAD + (p.cr ? (time >> 1) % 2 : 0), p.y - PAD + (p.cr > 20 ? 1 : 0)); if (p.kind === "crumble") { R(ctx, "#05060c", p.x + 10, p.y + 2, 1, 7); R(ctx, "#05060c", p.x + 11, p.y + 6, 4, 1); R(ctx, "#05060c", p.x + 24, p.y + 3, 1, 8); R(ctx, "#05060c", p.x + 20, p.y + 5, 4, 1); } }
   for (const s of springs) if (onScr(s.x)) drawSpring(s);
@@ -164,6 +170,7 @@ function draw() {
   for (const s of spawners) if (onScr(s.x)) drawSpawner(s);
   for (const c of chests) if (onScr(c.x)) { shadowAt(c.x + 9, c.y + 12, 22); ctx.drawImage(SPR.chest[c.opened ? 1 : 0], Math.round(c.x - 3), c.y - 7); light(c.x + 9, c.y + 3, c.opened ? 40 : 24, "255,210,110", 0.6); }
   for (const c of coinsList) if (!c.collected && onScr(c.x)) { const bob = c.vy ? 0 : Math.sin(time * 0.08 + c.x) * 1.5; ctx.drawImage(SPR.coin[(time + Math.floor(c.x) >> 3) % 4], Math.round(c.x - 4), Math.round(c.y - 4 + bob)); light(c.x, c.y, 15, "255,215,110", 0.45); }
+  drawLoot();
   for (const o of soulOrbs) { liquidBlob(ctx, Math.round(o.x), Math.round(o.y), 6, time + o.x * 0.1, LIQ_SOUL); light(o.x, o.y, 46, "190,255,235", 1); }
   for (const s of saws) if (onScr(s.x)) { if (!s.hang) shadowAt(s.x, s.y + 7, 26); ctx.drawImage(SPR.saw[Math.floor(s.angle) % 3], Math.round(s.x - 15), Math.round(s.y - 15)); light(s.x, s.y - 4, 34, "225,235,255", 0.7); }
   for (const z of hazards) if (onScr(z.x, 60)) drawHazard(z);

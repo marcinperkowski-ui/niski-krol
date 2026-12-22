@@ -37,13 +37,14 @@ function frameURL(key, fill, edge, hi, lo, gold) {
 function drawLogo() {
   const cv = document.getElementById("logoCanvas"); if (!cv) return; const g = cv.getContext("2d"), w = cv.width, h = cv.height; g.clearRect(0, 0, w, h);
   const t = drawLogo.t || (drawLogo.t = (() => {
-    const c = mkC(w, h), q = c.getContext("2d"); q.font = "900 40px Georgia, 'Times New Roman', serif"; q.textAlign = "center"; q.fillStyle = "#fff"; q.fillText("NISKI KRÓL", w / 2, 68, w - 30);
+    const c = mkC(w, h), q = c.getContext("2d"); q.textAlign = "center"; q.fillStyle = "#fff"; q.font = "900 44px Georgia, 'Times New Roman', serif"; q.fillText("KSIĄŻĘ", w / 2, 70, w - 40);
+    q.font = "900 22px Georgia, 'Times New Roman', serif"; const word = "PODZIEMI", sp = 7, ws = [...word].map(ch => q.measureText(ch).width), tw = ws.reduce((s, v) => s + v, 0) + sp * (word.length - 1); let px = w / 2 - tw / 2; q.textAlign = "left"; [...word].forEach((ch, i) => { q.fillText(ch, px, 101); px += ws[i] + sp; });      // druga linia z rozstrzelonymi literami
     const im = q.getImageData(0, 0, w, h), d = im.data, r = rng(5), G = ["#fff3c4", "#ffe27a", "#e8a92e", "#b87a22", "#7c4c18"].map(hexRGB);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] < 110) { d[i + 3] = 0; continue; } const k = G[clamp(Math.floor((y - 36 + (BAYER[(x & 3) + (y & 3) * 4] / 16 - 0.5) * 5) / 7), 0, 4)]; d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = 255; }
-    q.putImageData(im, 0, 0); q.globalCompositeOperation = "source-atop"; for (let k = 0; k < 9; k++) { let x = 20 + r() * (w - 40), y = 36; for (; y < 70; y++) { R(q, "#5a3412", x, y); x += (r() - 0.5) * 2.2; if (r() < 0.06) break; } } q.globalCompositeOperation = "source-over";
-    finish(c, 30); const a = q.getImageData(0, 0, w, h).data; for (let x = 0; x < w; x++) for (let y = 30; y < 74; y++) if (a[(y * w + x) * 4 + 3] && !a[((y - 1) * w + x) * 4 + 3]) { if (Math.sin(x * 0.21) + Math.sin(x * 0.067) > 0.35) { const l = 2 + r() * 5 | 0; R(q, "#2f7042", x, y, 1, l); R(q, "#7cc04e", x, y, 1, 1); } break; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] < 110) { d[i + 3] = 0; continue; } const dt = (BAYER[(x & 3) + (y & 3) * 4] / 16 - 0.5) * 5, k = G[clamp(Math.floor(y > 80 ? (y - 84 + dt) / 3.6 : (y - 36 + dt) / 7.4), 0, 4)]; d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = 255; }
+    q.putImageData(im, 0, 0); q.globalCompositeOperation = "source-atop"; for (let k = 0; k < 9; k++) { let x = 20 + r() * (w - 40), y = 36; for (; y < 72; y++) { R(q, "#5a3412", x, y); x += (r() - 0.5) * 2.2; if (r() < 0.06) break; } } q.globalCompositeOperation = "source-over";
+    finish(c, 30); const a = q.getImageData(0, 0, w, h).data; for (let x = 0; x < w; x++) for (let y = 30; y < 76; y++) if (a[(y * w + x) * 4 + 3] && !a[((y - 1) * w + x) * 4 + 3]) { if (Math.sin(x * 0.21) + Math.sin(x * 0.067) > 0.35) { const l = 2 + r() * 5 | 0; R(q, "#2f7042", x, y, 1, l); R(q, "#7cc04e", x, y, 1, 1); } break; }
     const cr = mkC(40, 26), z = cr.getContext("2d"); R(z, "#c98a2b", 5, 17, 30, 6); R(z, "#ffe27a", 5, 17, 30, 1); [[5, 9], [12, 6], [18, 14], [25, 6], [32, 9]].forEach(([x, l]) => { for (let i = 0; i < l; i++) R(z, i > l - 3 ? "#fff0b0" : "#e8a92e", x + i * 0.1, 17 - i, Math.max(1, 4 - i * 0.25) | 0, 1); }); R(z, "#e2445c", 18, 19, 4, 3); R(z, "#8dffd0", 9, 19, 2, 2); R(z, "#8dffd0", 29, 19, 2, 2); finish(cr, 18); q.drawImage(cr, w / 2 - 20, 4);
-    line(q, "#05070b", 24, 80, w - 24, 80, 4); line(q, "#8fb6dc", 46, 81, w - 30, 81, 2); line(q, "#fff", 46, 81, w - 26, 81); R(q, "#e8a92e", 42, 77, 3, 10); R(q, "#7b5230", 28, 80, 14, 4); blob(q, "#e8a92e", 27, 82, 3, 3); return c;
+    const sy = 108; line(q, "#05070b", 24, sy, w - 24, sy, 4); line(q, "#8fb6dc", 46, sy + 1, w - 30, sy + 1, 2); line(q, "#fff", 46, sy + 1, w - 26, sy + 1); R(q, "#e8a92e", 42, sy - 3, 3, 10); R(q, "#7b5230", 28, sy, 14, 4); blob(q, "#e8a92e", 27, sy + 2, 3, 3); return c;
   })());
   g.drawImage(t, 0, 0); const sx = (time * 1.6) % 420 - 60;                         // przesuwający się błysk
   g.globalCompositeOperation = "source-atop"; g.globalAlpha = 0.5; for (let y = 0; y < h; y++) R(g, "#ffffff", sx - y * 0.5, y, 7, 1); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
@@ -59,6 +60,10 @@ const bigSmith = (() => { const mk = i => { const c = mkC(92, 92), g = c.getCont
   for (let y = 0; y < 9; y++) R(g, y < 3 ? "#b32742" : "#8d2038", 27 - y * 0.1, 8 + y, 25, 1); R(g, "#d8566a", 30, 8, 14, 1); line(g, "#8d2038", 28, 14, 19, 20, 4); line(g, "#b32742", 27, 13, 18, 17, 2);
   const ex = (46 + hx) / 2 + (i === 1 ? 8 : -2), ey = (44 + hy) / 2 + 6; line(g, "#8a5540", 44, 43, ex, ey, 9); line(g, "#a96c4e", 44, 42, ex, ey, 5); line(g, "#8a5540", ex, ey, hx, hy, 7); line(g, "#c48562", ex, ey - 1, hx, hy, 3); R(g, "#4d321f", hx - 3, hy - 3, 9, 9);
   const d = i === 1 ? [4, -10] : i === 2 ? [12, -8] : [13, 1]; line(g, "#5a3a22", hx - d[0] * 0.4, hy - d[1] * 0.4, hx + d[0], hy + d[1], 4); const X = hx + d[0], Y = hy + d[1]; if (i === 1) { R(g, "#3b4459", X - 9, Y - 8, 20, 11); R(g, "#8b97ad", X - 9, Y - 8, 20, 3); R(g, "#c9d3e4", X - 9, Y - 8, 20, 1); } else { R(g, "#3b4459", X - 4, Y - 9, 11, 20); R(g, "#8b97ad", X - 4, Y - 9, 4, 20); R(g, "#c9d3e4", X - 4, Y - 9, 1, 20); }
+  R(g, "#3a2414", 29, 67, 11, 8); R(g, "#7b5230", 29, 67, 11, 1); R(g, "#c9d3e4", 32, 63, 1, 5); R(g, "#8b97ad", 35, 64, 2, 4); for (let y = 49; y < 79; y += 3) R(g, "#3a2414", 28, y, 1, 1);      // kieszeń z narzędziami, szwy
+  R(g, "#e0a43a", 40, 48, 7, 2); R(g, "#ffe27a", 40, 48, 2, 1); R(g, "#c95f2e", 41, 50, 5, 4); R(g, "#e08a4a", 42, 50, 2, 3); R(g, "#e0a43a", 41, 54, 5, 1);        // zaplot brody z obręczami
+  line(g, "#5a2a18", 43, 17, 49, 16, 2); R(g, "#7a4a36", 34, 22, 3, 2); R(g, "#7a4a36", 38, 29, 2, 1);                                                                 // brew i sadza
+  R(g, "#3a2414", ex - 4, ey - 3, 8, 6); R(g, "#7b5230", ex - 4, ey - 3, 8, 1); R(g, "#e0a43a", ex - 1, ey - 1, 2, 2);                                               // karwasz
   return finish(c, 14); }; return [0, 1, 2].map(mk); })();
 const forgeRoom = (() => { const c = mkC(300, 104), g = c.getContext("2d"), r = rng(9); R(g, "#0d0809", 0, 0, 300, 104);
   for (let y = 0; y < 9; y++) for (let x = -1; x < 22; x++) { const bx = x * 15 + (y % 2) * 7, k = clamp(1.3 - Math.hypot(bx - 58, y * 10 - 60) / 175, 0.28, 1.2) * (0.9 + r() * 0.2); R(g, `rgb(${56 * k | 0},${38 * k | 0},${40 * k | 0})`, bx, y * 10, 14, 9); R(g, `rgb(${80 * k | 0},${54 * k | 0},${52 * k | 0})`, bx, y * 10, 14, 1); }
@@ -80,12 +85,8 @@ function drawForgeScene() {
   for (let k = 0; k < 9; k++) { const a = (time * 0.011 + k * 0.111) % 1; g.globalAlpha = 1 - a; R(g, "#ffb35c", 42 + (k * 17) % 36 + Math.sin(time * 0.05 + k) * 5, 84 - a * 76, 1 + k % 2, 1); } g.globalAlpha = 1;
   glow(-40, -30, 200, 190, "255,120,40", 0.42 + Math.sin(time * 0.2) * 0.06); glow(168, 26, 66, 60, "255,140,60", 0.45); if (hit) glow(146, 0, 110, 110, "255,225,160", 0.75);
 }
-function swordImg(s) {                               // każdy miecz ma inny kształt
-  return pxImg(pxURL("s_" + s.id + s.owned, 72, 24, 3, g => {
-    const c = s.owned ? s.color : "#2b303c", d = s.owned ? mix(s.color, "#0a1014", 0.5) : "#1d212b", w = s.owned ? "#fff" : "#3a4150", au = s.owned ? "#e8a92e" : "#343a48", L = { rusty: 44, emerald: 48, crystal: 52, crimson: 50 }[s.id], T = { rusty: 5, emerald: 6, crystal: 3, crimson: 9 }[s.id];
-    for (let i = 0; i < L; i++) { const tip = Math.min(1, (L - i) / (T * 1.3)), hh = Math.max(1, Math.round(T * tip + (s.id === "emerald" ? Math.sin(i * 0.5) : s.id === "crimson" && i % 9 === 4 ? 2 : 0))); R(g, d, 18 + i, 12 - hh / 2, 1, hh); R(g, c, 18 + i, 12 - hh / 2, 1, Math.ceil(hh * 0.6)); if (i < L - 4) R(g, w, 18 + i, 12 - Math.max(0, hh / 2 - 1), 1, 1); }
-    R(g, au, 15, 12 - T, 3, T * 2); R(g, s.owned ? "#ffe9a0" : au, 15, 12 - T, 1, T * 2); R(g, s.owned ? "#7b5230" : "#262b36", 5, 10, 10, 4); blob(g, au, 4, 12, 2.5, 3); R(g, c, 16, 11, 2, 2); return finish(g.canvas, 12);
-  }), 216, s.name);
+function swordImg(s) {                               // każdy miecz ma inny kształt (rysunek w swords.js)
+  return pxImg(pxURL("s_" + s.id + s.owned, 72, 24, 3, g => finish(drawBlade(g, s), 12)), 216, s.name);
 }
 const bar = (v, max) => `<span class="pbar">${Array.from({ length: max }, (x, i) => `<i class="${i < v ? "on" : ""}"></i>`).join("")}</span>`;
 const price = (n, can) => `<span class="${can ? "" : "poor"}">${n}</span> ${icon("coin", 18)}`;

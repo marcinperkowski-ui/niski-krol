@@ -1,4 +1,4 @@
-# Niski Król: Pieśń Podziemi
+# Książę Podziemi
 
 Gra 2D pixel-art. Wersja mobilna to pojedynczy plik `index.html` w katalogu głównym, publikowany przez Netlify.
 

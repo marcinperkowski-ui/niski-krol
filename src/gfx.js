@@ -10,11 +10,21 @@ function drawSheath(empty) {                         // pochwa wisi na biodrze i
 }
 
 // ---------- KUŹNIA W ŚWIECIE ----------
-const smithFrame = (i, S = 1) => { const c = mkC(34, 34), g = c.getContext("2d"), up = [0, 1, 0.5, 0][i];      // krępy kowal, twarzą w prawo
-  R(g, "#2b2433", 10, 27, 4, 5); R(g, "#2b2433", 16, 27, 4, 5); R(g, "#4a3a4c", 10, 31, 5, 2); R(g, "#4a3a4c", 16, 31, 5, 2);
-  blob(g, "#8a5540", 15, 21, 7, 7); blob(g, "#a96c4e", 14, 18, 6, 4); R(g, "#4d321f", 12, 18, 9, 11); R(g, "#6b4a2c", 18, 18, 3, 11); R(g, "#e0a43a", 9, 24, 12, 1);
-  blob(g, "#b97a58", 16, 10, 5, 5); R(g, "#b97a58", 20, 10, 2, 2); R(g, "#1a0f10", 18, 9, 1, 2); for (let y = 0; y < 8; y++) R(g, y % 3 ? "#c95f2e" : "#e08a4a", 13 + y * 0.2, 12 + y, 9 - y, 1); R(g, "#8d2038", 11, 4, 11, 3); R(g, "#b32742", 11, 4, 9, 1); R(g, "#b32742", 9, 6, 3, 4);
-  const hx = 25 + up * -2, hy = 21 - up * 15; line(g, "#a96c4e", 18, 17, hx, hy, 3); line(g, "#7b5230", hx, hy, hx + 5 - up * 4, hy - 3 - up * 3, 2); R(g, "#59637a", hx + 3 - up * 6, hy - 6 - up * 4, 5, 7); R(g, "#c9d3e4", hx + 3 - up * 6, hy - 6 - up * 4, 1, 7);
+const smithFrame = i => { const c = mkC(36, 36), g = c.getContext("2d"), up = [0, 1, 0.5, 0][i], K = ["#8a5540", "#b97a58", "#d99a74"], A = ["#3a2414", "#5a3a22", "#7b5230"], B = ["#9c4420", "#c95f2e", "#e8904e"];      // krępy kowal z zaplecioną brodą, twarzą w prawo
+  R(g, "#1c1622", 9, 31, 7, 4); R(g, "#1c1622", 18, 31, 7, 4); R(g, "#3a2f3c", 10, 31, 5, 1); R(g, "#3a2f3c", 19, 31, 5, 1);                 // buty
+  R(g, "#2e2838", 11, 26, 5, 5); R(g, "#2e2838", 18, 26, 5, 5); R(g, "#463e52", 11, 26, 2, 5);                                                   // spodnie
+  blob(g, K[0], 9, 19, 3, 5); blob(g, K[1], 9, 18, 2, 3); R(g, A[0], 7, 22, 5, 2); blob(g, K[0], 9, 25, 2.5, 2);                                  // tylna ręka z karwaszem
+  blob(g, K[0], 17, 18, 8, 6); blob(g, K[1], 16, 16, 6, 4);                                                                                       // barki
+  R(g, A[1], 11, 16, 13, 13); R(g, A[2], 11, 16, 3, 13); R(g, A[0], 22, 16, 2, 13); R(g, A[0], 13, 22, 6, 4); R(g, A[2], 13, 22, 6, 1); R(g, "#c9d3e4", 14, 23, 1, 3);     // fartuch z kieszenią i dłutem
+  R(g, "#1a0f0c", 10, 25, 15, 2); R(g, "#e0a43a", 16, 25, 3, 2); R(g, "#ffe27a", 16, 25, 1, 1);                                                  // pas ze sprzączką
+  blob(g, K[1], 19, 9, 5.5, 5.5); blob(g, K[2], 18, 7, 3.5, 2.5); R(g, "#ffffff", 17, 5, 2, 1); R(g, K[0], 14, 9, 2, 3);                          // łysa głowa
+  R(g, "#8d2038", 13, 6, 12, 2); R(g, "#b32742", 13, 6, 10, 1); R(g, "#8d2038", 11, 7, 3, 4); R(g, "#b32742", 11, 7, 1, 3);                      // przepaska
+  R(g, "#5a2a18", 20, 8, 4, 1); R(g, "#1a0f10", 21, 9, 2, 2); R(g, "#fff", 22, 9, 1, 1); R(g, K[2], 24, 10, 2, 2); R(g, K[0], 24, 12, 1, 1);    // brew, oko, nos
+  for (let y = 0; y < 10; y++) { const w = Math.max(2, 9 - y * 0.75); for (let x = 0; x < w; x++) R(g, B[(x + y + (y > 5 ? 1 : 0)) % 3], 16 + y * 0.35 + x, 12 + y, 1, 1); } R(g, B[0], 15, 12, 2, 4);      // broda
+  R(g, "#e0a43a", 19, 22, 3, 1); R(g, B[1], 19, 23, 2, 3); R(g, B[2], 20, 23, 1, 2);                                                              // zaplot z obręczą
+  const hx = 27 - up * 4, hy = 21 - up * 16, ex = 23 - up, ey = 18 - up * 6;                                                                        // przednia ręka i młot
+  line(g, K[0], 20, 16, ex, ey, 4); line(g, K[1], 20, 15, ex, ey - 1, 2); line(g, K[0], ex, ey, hx, hy, 3); R(g, A[0], (ex + hx) / 2 - 1, (ey + hy) / 2 - 1, 3, 3); blob(g, K[1], hx, hy, 2, 2);
+  const tx = hx + 4 - up * 5, ty = hy - 2 - up * 4; line(g, A[2], hx, hy, tx, ty, 2); R(g, "#3b4459", tx - 1, ty - 4, 5, 8); R(g, "#8b97ad", tx - 1, ty - 4, 2, 8); R(g, "#c9d3e4", tx - 1, ty - 4, 1, 8); R(g, "#1d222e", tx + 3, ty - 4, 1, 8);
   return finish(c, 16); };
 const SMITH = [0, 1, 2, 3].map(i => smithFrame(i));
 let forgeBake = null, forgeTheme = null;
@@ -37,7 +47,7 @@ function drawForge(x, y) {                           // x: lewy bok chaty, y: zi
   const sw = Math.round(Math.sin(time * 0.03) * 1); R(ctx, "#3c2416", x - 22, G - 42, 18, 2); R(ctx, "#8b97ad", x - 17 + sw, G - 40, 1, 4); R(ctx, "#8b97ad", x - 8 + sw, G - 40, 1, 4); R(ctx, "#05060c", x - 21 + sw, G - 37, 18, 12); R(ctx, "#6b4527", x - 20 + sw, G - 36, 16, 10); R(ctx, "#9c6a3e", x - 20 + sw, G - 36, 16, 1); R(ctx, "#dfe7f2", x - 16 + sw, G - 34, 7, 3); R(ctx, "#e0a43a", x - 13 + sw, G - 31, 2, 4);
   // kowal przy kowadle
   const t = time % 60, fr = t < 30 ? 2 : t < 44 ? 1 : 0, hit = t > 43 && t < 49; R(ctx, "#05060c", x + 79, G - 10, 11, 10); R(ctx, "#5a3a22", x + 80, G - 9, 9, 9); R(ctx, "#7b5230", x + 80, G - 9, 3, 9); R(ctx, "#05060c", x + 75, G - 17, 20, 8); R(ctx, "#59637a", x + 76, G - 16, 18, 6); R(ctx, "#c9d3e4", x + 76, G - 16, 18, 1); R(ctx, "#59637a", x + 94, G - 15, 4, 2); R(ctx, hit ? "#fff" : "#ff8a2c", x + 79, G - 18, 14, 2); R(ctx, "#ffe27a", x + 81, G - 18, 8, 1);
-  ctx.drawImage(SMITH[fr], x + 51, G - 32); if (t === 44) { for (let k = 0; k < 9; k++) particles.push({ x: x + 84, y: G - 19, vx: (Math.random() - 0.5) * 3, vy: -1 - Math.random() * 2, life: 18, color: k % 2 ? "#ffe27a" : "#ff9a3c", size: 1, g: 0.14, glow: 1 }); if (!paused && Math.abs(player.x - x - 60) < 170) tone("square", 1500, 1300, 0.06, 0.025); }
+  ctx.drawImage(SMITH[fr], x + 50, G - 35); if (t === 44) { for (let k = 0; k < 9; k++) particles.push({ x: x + 84, y: G - 19, vx: (Math.random() - 0.5) * 3, vy: -1 - Math.random() * 2, life: 18, color: k % 2 ? "#ffe27a" : "#ff9a3c", size: 1, g: 0.14, glow: 1 }); if (!paused && Math.abs(player.x - x - 60) < 170) tone("square", 1500, 1300, 0.06, 0.025); }
   light(x + 20, G - 12, 84 + fl * 4, "255,130,50", 1); light(x + 46, G - 24, 34, "255,200,110", 0.7); light(x + 85, G - 18, hit ? 60 : 34, "255,170,80", hit ? 1 : 0.6);
 }
 

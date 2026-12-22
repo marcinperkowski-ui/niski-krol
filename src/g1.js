@@ -1,5 +1,5 @@
 // ============================================================
-//  NISKI KRÓL: PIEŚŃ PODZIEMI
+//  KSIĄŻĘ PODZIEMI
 //  1. Stan gry   2. Dźwięk   3. Sprite'y   4. Tło i teren
 //  5. Budowa poziomu   6. Logika   7. Rysowanie   8. Interfejs
 // ============================================================
@@ -211,6 +211,36 @@ const THEMES = {
     moss: ["#221842", "#3f2d75", "#7256bf", "#d4c4ff"], glow: "#c5a8ff", glowRGB: "185,145,255", flower: ["#f5f0ff", "#c5a8ff"],
     amb: [96, 92, 128], key: "235,220,255", edge: "#dfd4ff", tint: "rgba(110,70,210,0.12)", mote: "#ebe3ff" }
 };
+// dodatkowe barwy kwiatów (połowa roślin zostaje w kolorze krainy, reszta losuje jeden z tych)
+THEMES.green.flora = [["#fff4d6", "#ffd36e", "255,210,110"], ["#ffe6f6", "#ff8ad8", "255,130,215"], ["#e6f4ff", "#8fc8ff", "140,200,255"]];
+THEMES.red.flora = [["#fff0f0", "#ff5d6e", "255,90,110"], ["#fff7d0", "#ffe27a", "255,225,120"], ["#ffe6fb", "#ff7ad8", "255,120,210"]];
+THEMES.blue.flora = [["#f0fff8", "#7fffd0", "120,255,205"], ["#f3eaff", "#c5a8ff", "190,160,255"], ["#fffbe6", "#ffe9a0", "255,235,160"]];
+function flo(x) { const h = (Math.imul(Math.round(x), 2654435761) >>> 0) % 100; return !TH.flora || h < 50 ? [TH.flower[0], TH.flower[1], TH.glowRGB] : TH.flora[h % 3]; }
+// kryształy: [ciemny, środek, jasny, rgb światła]
+const CRYS = {
+  red: [["#4a1608", "#c2541a", "#ffb347", "255,150,60"], ["#3d0a16", "#b3203c", "#ff7a8a", "255,80,100"], ["#4a2e06", "#d49a30", "#ffe9a0", "255,210,110"], ["#3a0a30", "#b02a8a", "#ff9ae0", "255,110,210"]],
+  blue: [["#0b3040", "#2a9fc4", "#b4f6ff", "120,225,255"], ["#101a52", "#3550c8", "#b0c0ff", "130,150,255"], ["#24104a", "#7a4ad0", "#dcc4ff", "190,150,255"], ["#0a332c", "#25a88a", "#b0ffe0", "120,255,210"]],
+  green: [["#0a3018", "#2fa060", "#b8ffd0", "130,255,170"], ["#0a2c30", "#2a9a9a", "#b0fff4", "120,240,230"], ["#3a2a08", "#c09030", "#ffe9a0", "255,215,120"], ["#2a1040", "#8a4ac0", "#e0c4ff", "200,150,255"]]
+};
+const themeKey = t => t === THEMES.red ? "red" : t === THEMES.blue ? "blue" : t === THEMES.void ? "void" : "green";
+function crystals(g, x, y, dir, P, s, r, alpha = 1, glow = true) {    // kępa kryształów: dir -1 rośnie w górę, 1 zwisa ze stropu
+  if (glow) { const gl = g.createRadialGradient(x, y + dir * 9 * s, 1, x, y + dir * 9 * s, 24 * s); gl.addColorStop(0, `rgba(${P[3]},${0.26 * alpha})`); gl.addColorStop(1, `rgba(${P[3]},0)`); g.fillStyle = gl; g.fillRect(x - 26 * s, y + dir * 9 * s - 26 * s, 52 * s, 52 * s); }
+  const n = 3 + (r() * 3 | 0), sh = [];
+  for (let k = 0; k < n; k++) { const o = (k - (n - 1) / 2) * 4.2 * s + (r() - 0.5) * 2 * s, c = 1 - Math.abs(o) / (12 * s + 1); sh.push([o, Math.max(4, (7 + r() * 9 + c * 9) * s), Math.max(1.5, (2.2 + r() * 2.2) * s), o / (12 * s) * 0.5 + (r() - 0.5) * 0.25]); }
+  sh.sort((p, q) => q[1] - p[1]); g.globalAlpha = alpha;
+  for (const [o, h, w, ln] of sh) for (let i = 0; i < h; i++) {
+    const tip = Math.min(1, (h - i) / (h * 0.38)), ww = Math.max(1, Math.round(w * tip)), cx = Math.round(x + o + ln * i), yy = Math.round(y + dir * i);
+    g.fillStyle = P[0]; g.fillRect(cx - ww, yy, ww * 2, 1); g.fillStyle = P[1]; g.fillRect(cx - ww, yy, ww, 1); g.fillStyle = P[2]; g.fillRect(cx - ww, yy, 1, 1); g.fillRect(cx, yy, 1, 1);
+    if (i >= h - 2) { g.fillStyle = "#ffffff"; g.fillRect(cx - (ww > 1 ? 1 : 0), yy, 1, 1); }
+  }
+  g.fillStyle = P[0]; g.fillRect(Math.round(x - 6 * s), Math.round(y - (dir < 0 ? 1 : 0)), Math.round(12 * s), 2); g.globalAlpha = 1;
+}
+const crysCache = {};
+function crysSpr(t, v) {                              // kryształy na ziemi w świecie gry
+  const k = t + v; if (crysCache[k]) return crysCache[k];
+  const P = CRYS[t][v % 4], c = mkC(30, 32), g = c.getContext("2d"); crystals(g, 15, 30, -1, P, v > 3 ? 0.75 : 1, rng(v * 7 + t.length), 1, false);
+  const f = finish(c, 16); f.rgb = P[3]; return crysCache[k] = f;
+}
 
 // ---------- 3. SPRITE'Y (pixel art rysowany kodem) ----------
 function R(g, c, x, y, w = 1, h = 1) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }

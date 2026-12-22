@@ -25,12 +25,12 @@ function triggerDash() {
 }
 function triggerAttack() {
   if (paused || player.atkCd > 0) return;
-  player.atkTimer = 9; player.atkCd = 14; player.drawn = 48;
+  player.atkTimer = 9; player.atkCd = { quick: 10, heavy: 18 }[swordPerk()] || 14; player.drawn = 48;
   player.pogoMode = !player.onGround && (keys.down || player.vy > 0.2);      // pogo przy każdym spadaniu
   if (!player.pogoMode) { player.combo = (player.combo % 3) + 1; player.comboReset = 38; player.vx += player.facing * (player.combo === 3 ? 2.6 : 1.4); } else player.combo = 1;
   play("slash", player.combo);
   const col = getAttackColor();
-  if (state.skills.soulWave && !player.pogoMode && player.combo === 3) { waves.push({ x: player.x + (player.facing > 0 ? 14 : -10), y: player.y + 6, vx: player.facing * 4.5, life: 45, color: col }); play("wave"); }
+  if ((state.skills.soulWave || swordPerk() === "wave") && !player.pogoMode && player.combo === 3) { waves.push({ x: player.x + (player.facing > 0 ? 14 : -10), y: player.y + 6, vx: player.facing * 4.5, life: 45, color: col }); play("wave"); }
 }
 function addShake(v) { if (state.settings.shake) shake = Math.max(shake, v); }
 function rectHit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
@@ -60,7 +60,7 @@ function damagePlayer(amt, power = 1, srcX = null) {
 }
 let toastMsg = "", toastCol = "#fff", toastT = 0;
 function toast(m, c = "#ffe27a") { toastMsg = m; toastCol = c; toastT = 220; play("chest"); }
-function pogoBounce(v) { player.vy = v * (state.skills.pogoPlus ? 1.12 : 1); player.jumpsLeft = state.skills.doubleJump ? 1 : 0; player.dashCd = 0; }
+function pogoBounce(v) { pogoFx(); player.vy = v * (state.skills.pogoPlus ? 1.12 : 1); player.jumpsLeft = state.skills.doubleJump ? 1 : 0; player.dashCd = 0; }
 
 // Portal: przejście dopiero po kliknięciu (LPM) albo E, gdy król stoi przy otwartej bramie
 let wantGate = false;
@@ -104,7 +104,7 @@ function update() {
     if (!air || player.jumpsLeft > 0) {
       player.vy = air ? -4.7 : -5.1; player.jumpsLeft = air ? player.jumpsLeft - 1 : (state.skills.doubleJump ? 1 : 0);
       player.coyote = 0; player.jumpBuf = 0; player.onGround = false; player.squashX = 0.78; player.squashY = 1.22;
-      spawnParticles(player.x + 6, player.y + 23, air ? TH.glow : TH.moss[2], air ? 12 : 7, 1.7, air ? { glow: 1, g: 0 } : {}); play(air ? "jump2" : "jump");
+      spawnParticles(player.x + 6, player.y + 23, air ? TH.glow : TH.moss[2], air ? 12 : 7, 1.7, air ? { glow: 1, g: 0 } : {}); play(air ? "jump2" : "jump"); jumpFx(air);
     }
   }
   if (player.dashTimer === 0) player.vy = Math.min(5.8, player.vy + 0.26);
@@ -149,7 +149,7 @@ function update() {
   if (player.atkTimer > 0) atk = player.pogoMode ? { x: player.x - 6, y: player.y + 18, w: 24, h: 20 } : player.facing > 0 ? { x: player.x + 8, y: player.y - 3, w: reach + 2, h: 28 } : { x: player.x + 2 - reach, y: player.y - 3, w: reach + 2, h: 28 };
   const dmg = (sword.dmg + (state.swordLevel - 1)) * (player.combo === 3 && state.skills.fury && !player.pogoMode ? 2 : 1) * (player.pogoMode && state.skills.pogoPlus ? 1.5 : 1) + (player.combo === 3 ? 2 : 0);
   if (atk) for (const p of plants) {                 // koszenie trawy mieczem
-    if (!p.cut && p.t !== "shroom" && p.t !== "vshroom" && p.x > atk.x && p.x < atk.x + atk.w && p.y > atk.y && p.y - p.h < atk.y + atk.h) { p.cut = true; spawnParticles(p.x, p.y - p.h * 0.6, p.t === "bell" ? TH.glow : TH.moss[2], p.t === "blade" ? 1 : 5, 1.8, { g: 0.04 }); p.h = Math.min(p.h, 3); }
+    if (!p.cut && p.t !== "shroom" && p.t !== "vshroom" && p.t !== "crystal" && p.x > atk.x && p.x < atk.x + atk.w && p.y > atk.y && p.y - p.h < atk.y + atk.h) { p.cut = true; spawnParticles(p.x, p.y - p.h * 0.6, p.t === "bell" ? TH.glow : TH.moss[2], p.t === "blade" ? 1 : 5, 1.8, { g: 0.04 }); p.h = Math.min(p.h, 3); }
   }
   for (let i = waves.length - 1; i >= 0; i--) { waves[i].x += waves[i].vx; if (--waves[i].life <= 0) waves.splice(i, 1); }
 
@@ -162,7 +162,7 @@ function update() {
   spawnersStep(atk);
   for (const b of barrels) if (!b.broken && atk && rectHit(atk, { x: b.x, y: b.y, w: 14, h: 16 })) {
     b.broken = true; if (player.pogoMode) pogoBounce(-5); addShake(3); spawnParticles(b.x + 7, b.y + 8, "#a9713c", 16, 2.8); spawnParticles(b.x + 7, b.y + 8, "#59606e", 5, 2.4); play("wood");
-    const drop = !custom && state.swords.find(s => !s.owned);
+    const drop = !custom && state.swords.find(s => !s.owned && !s.boss);
     if (drop) { drop.owned = true; state.equippedSword = drop.id; spawnParticles(b.x + 7, b.y, drop.color, 22, 3.0, { glow: 1, g: 0.02 }); play("sword"); saveGame(); }
     else for (let k = 0; k < 4; k++) coinsList.push({ x: b.x + 7, y: b.y, vx: (Math.random() - 0.5) * 3, vy: -2.5 - Math.random() * 1.5, collected: false });
   }
@@ -184,7 +184,7 @@ function update() {
   }
 
   const struck = box => e => e.flash === 0 && ((atk && rectHit(atk, box)) || waves.some(w => rectHit({ x: w.x, y: w.y, w: 12, h: 12 }, box)));
-  const enchant = e => { if (state.enchant === "fire") e.burn = 65; if (state.enchant === "ice") e.chill = 90; };
+  const enchant = e => { const pk = swordPerk(); if (state.enchant === "fire" || pk === "burn") e.burn = 65; if (state.enchant === "ice" || pk === "frost" || (pk === "root" && player.combo === 3)) e.chill = 90; if (pk === "root" && player.combo === 3) spawnParticles(e.x + e.w / 2, e.y + e.h - 2, "#57a354", 8, 1.6); if (pk === "spore") { state.soul = Math.min(100, state.soul + 4); vial.amp = 1; } };
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i]; if (e.flash > 0) e.flash--; if (e.chill > 0) e.chill--;
     if (e.burn > 0) { if (ticks % 3 === 0) particles.push({ x: e.x + Math.random() * e.w, y: e.y + 6, vx: 0, vy: -0.8, life: 14, color: "#ff9a3c", size: 2, g: -0.02, glow: 1 }); if (--e.burn % 20 === 0) e.hp--; }
@@ -195,7 +195,7 @@ function update() {
       const block = e.type === "brute" && e.tele === 0 && !player.pogoMode && (pcx - mx) * e.dir > 0;      // tarcza osłania przód
       e.hp -= block ? Math.ceil(dmg * 0.25) : dmg; e.flash = 10; const kb = knock(FOE[e.type].mass * (e.elite ? 1.5 : 1) * (block ? 3 : 1)); e.kx = player.pogoMode && atk ? 0 : player.facing * kb; if (kb > 4 && e.type !== "brute" && !player.pogoMode) e.vy = -Math.min(3, kb * 0.4); if (block) { player.vx = -player.facing * 3.2; player.lock = 6; } addShake(player.combo === 3 ? 4 : 2); hitStop = player.combo === 3 ? 4 : 2; enchant(e); play(block ? "clang" : "hit"); if (player.pogoMode && atk) pogoBounce(-5.3);
       if (e.type !== "brute") { e.tele = 0; e.act = Math.min(e.act, 4); } spawnParticles(mx, e.y + 8, block ? "#fff2a8" : getAttackColor(), 12, 2.8, { glow: 1 }); }
-    if (e.hp <= 0) { spawnParticles(mx, e.y + 8, TH.glow, 18, 2.8, { glow: 1 }); spawnParticles(mx, e.y + 8, "#16121f", 10, 2); play("kill"); soulOrbs.push({ x: mx, y: e.y + 4 }); if (state.enchant === "soul") soulOrbs.push({ x: mx - 6, y: e.y }); for (let k = 0; k < (e.elite ? 4 : 1); k++) coinsList.push({ x: mx, y: e.y + 4, vx: (Math.random() - 0.5) * 2.4, vy: -2.2, collected: false }); enemies.splice(i, 1); continue; }
+    if (e.hp <= 0) { spawnParticles(mx, e.y + 8, TH.glow, 18, 2.8, { glow: 1 }); spawnParticles(mx, e.y + 8, "#16121f", 10, 2); play("kill"); soulOrbs.push({ x: mx, y: e.y + 4 }); if (state.enchant === "soul") soulOrbs.push({ x: mx - 6, y: e.y }); if (swordPerk() === "soul") soulOrbs.push({ x: mx + 6, y: e.y }); for (let k = 0; k < (e.elite ? 4 : 1); k++) coinsList.push({ x: mx, y: e.y + 4, vx: (Math.random() - 0.5) * 2.4, vy: -2.2, collected: false }); enemies.splice(i, 1); continue; }
     if (player.dashTimer === 0 && (rectHit(player, { x: e.x + 3, y: e.y + 4, w: e.w - 6, h: e.h - 4 }) || (e.hitT > 0 && rectHit(player, { x: mx + (e.dir > 0 ? 4 : -30), y: e.y, w: 26, h: e.h }))) && damagePlayer(1, e.type === "brute" || e.elite ? 2 : 1, mx)) return;
   }
   if (shotsStep(atk)) return;
@@ -212,6 +212,7 @@ function update() {
     else { state.ng = (state.ng || 0) + 1; state.skins = Object.assign({}, state.skins, { pusty: true }); state.levelIdx = 0; saveGame(); populateLevelSelect(); newRun(0); }      // Nowa Gra+: od początku, ale trudniej
     return;
   }
+  lootStep(); perkFx();
   for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += p.g; if (--p.life <= 0) particles.splice(i, 1); }
   camLook += (player.facing * 32 - camLook) * 0.035;                       // spokojna kamera: nie szarpie przy odwracaniu
   const tc = clamp(player.x - W * 0.42 + camLook, 0, lvl.length - W);

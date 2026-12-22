@@ -82,21 +82,29 @@ const BOSS_ART = {
     R(g, G[0], 38, 9 + b, 21, 4); R(g, G[1], 38, 9 + b, 21, 2); [[38, 9], [43, 6], [48, 13], [53, 4], [57, 10]].forEach(([x, h]) => { for (let i = 0; i < h; i++) R(g, i > h - 3 ? G[2] : G[1], x + (i > h * 0.6 ? 0 : 0), 8 + b - i, Math.max(1, 3 - i * 0.2) | 0, 1); }); R(g, "#c9a2ff", 47, 10 + b, 3, 2); line(g, S[0], 52, 4 + b, 54, 12 + b);
     const hx = p ? 66 : 64, hy = p ? 30 : 52 + b; line(g, S[2], 59, 37 + b, hx, hy, 4); if (p) { line(g, "#07050c", 64, 32, 46, -2, 6); line(g, "#b9a2e6", 65, 32, 48, -2, 3); line(g, "#fff", 65, 30, 48, -2); } else { line(g, "#07050c", 64, 50 + b, 88, 80, 6); line(g, "#b9a2e6", 66, 50 + b, 89, 79, 3); line(g, "#fff", 67, 50 + b, 89, 78); } line(g, G[1], hx - 4, hy + (p ? 2 : -3), hx + 5, hy + (p ? -2 : 4), 2);
   },
-  "Błyskomór"(g, a, p) {                             // grzybowy władca pustki: gwiezdny kapelusz, świecące blaszki i kostur zarodników
-    const b = Math.round(Math.sin(a) * 1.5), s = p ? 0 : Math.round(Math.sin(a) * 2.5), S = ["#120d24", "#241a45", "#483580", "#8e79cc"], G = ["#b9a0ff", "#efe8ff"];
-    line(g, S[1], 42, 60, 40 - s, 80, 5); line(g, S[2], 53, 60, 55 + s, 80, 5); R(g, S[3], 38 - s, 79, 8, 3); R(g, S[3], 53 + s, 79, 8, 3);
-    for (let y = 0; y < 32; y++) { const q = y / 31, w = 8 + q * 9; for (let x = -w; x < w; x++) if (y < 25 || ((x * 5 + 80 | 0) % 6) > y - 26) R(g, S[x < -w * 0.35 ? 0 : x < w * 0.35 ? 1 : 2], 48 + x + Math.sin(y * 0.2 + a) * q * 2, 36 + y + b); }
-    for (let k = -2; k <= 2; k++) line(g, G[0], 48 + k * 2, 40 + b, 48 + k * 5, 62 + b, 1);
-    blob(g, "#070510", 50, 33 + b, 9, 8); R(g, "#ffffff", 48, 31 + b, 3, 3); R(g, "#ffffff", 54, 31 + b, 3, 3); R(g, G[0], 51, 28 + b, 2, 2);
-    // świecące blaszki i szeroki obsydianowy kapelusz w gwiazdy
-    blob(g, G[0], 48, 25 + b, 24, 5.5); blob(g, G[1], 48, 25 + b, 16, 3);
-    for (let k = -6; k <= 6; k++) line(g, S[0], 48 + k * 3.6, 24 + b, 48 + k * 1.4, 28 + b, 1);
-    for (let dy = -14; dy <= 0; dy++) { const t = 1 - Math.pow(dy / 14.5, 2); if (t <= 0) continue; const hw = Math.round(25 * Math.sqrt(t)); R(g, dy < -7 ? S[1] : S[0], 48 - hw, 24 + dy + b, hw * 2, 1); R(g, "#dfd4ff", 48 - hw, 24 + dy + b, 2, 1); R(g, S[2], 48 + hw - 2, 24 + dy + b, 2, 1); }
-    R(g, "#dfd4ff", 38, 10 + b, 20, 1);
-    [[34, 19, 3], [42, 14, 3], [52, 13, 2], [61, 18, 3], [47, 19, 2], [38, 21, 2], [56, 21, 2]].forEach(([x, y, w], i) => R(g, i % 2 ? "#dfd4ff" : "#ffffff", x, y + b, w, 2));
-    // ręka i kostur zarodników pustki
-    const sx = p ? 72 : 68, sy = p ? 12 : 28 + b; line(g, S[2], 57, 42 + b, sx - 2, sy + 16, 4); line(g, "#6e6494", sx, sy + 4, sx - (p ? 4 : 0), 80, 3);
-    blob(g, S[2], sx, sy, 6, 6); blob(g, G[0], sx, sy, 4.2, 4.2); blob(g, "#ffffff", sx, sy, 2 + p, 2 + p);
+  "Błyskomór"(g, a, p) {                             // świecący grzyb dusz (projekt Pawła): plamki na kapeluszu wypuszczają energię dusz, wielkie czerwone oczy
+    const b = Math.round(Math.sin(a) * 1.5), w = Math.round(Math.sin(a * 2) * 0.8), C = ["#120a26", "#24164a", "#3d2878", "#6a4fc0", "#b9a0ff"], F = ["#1a1530", "#352d52", "#544a7c", "#776ea2"], E = p ? "#ff4258" : "#ff2e46";
+    // trzon: krępy, zaokrąglony dół, cień pod kapeluszem
+    for (let y = 54; y < 83; y++) { const hw = Math.round(14 + (y - 54) * 0.07 - (y > 76 ? Math.pow(y - 76, 1.35) : 0) + (y > 66 ? w * 0.5 : 0)); for (let x = -hw; x < hw; x++) R(g, x < -hw * 0.45 ? F[3] : x < hw * 0.35 ? F[2] : F[1], 48 + x, y); }
+    for (let y = 54; y < 67; y++) { const hw = 14 + Math.round((y - 54) * 0.07); R(g, y < 64 ? "#0d0a18" : F[0], 48 - hw, y, hw * 2, 1); }      // ciemny pas z oczami
+    for (let k = 0; k < 4; k++) R(g, F[1], 38 + k * 5, 70 + b * 0, 1, 7 - (k % 2) * 2);
+    // wielkie, gniewne, czerwone oczy (patrzy w prawo)
+    [[42, 0], [56, 1]].forEach(([x, k]) => { const ew = 9, eh = 5 + p; for (let y = 0; y < eh; y++) { const cut = k ? Math.max(0, 2 - y) : 0, cut2 = k ? 0 : Math.max(0, 2 - y); R(g, E, x - ew / 2 + cut2, 58 + y - (p ? 1 : 0), ew - cut - cut2, 1); } R(g, "#ffd0d6", x + 1, 59 - (p ? 1 : 0), 2, 1); R(g, "#7a0a18", x - 3, 61 + p, 6, 1); });
+    if (p) { blob(g, "#0d0a18", 50, 71, 6, 2.5); [46, 49, 52, 55].forEach(x => R(g, "#e8e0ff", x, 70, 1, 2)); }
+    // blaszki pod kapeluszem
+    blob(g, C[0], 48, 54, 33, 4.5); for (let k = -7; k <= 7; k++) line(g, C[2], 48 + k * 4.2, 52, 48 + k * 1.9, 57, 1); blob(g, C[4], 48, 52, 30, 1.6);
+    // kapelusz: szeroka kopuła, rozświetlona krawędź
+    const top = 22 - p * 2, base = 52;
+    for (let y = top; y <= base; y++) { const t = (base - y) / (base - top), hw = Math.round((34 + p) * Math.pow(Math.max(0, 1 - Math.pow(t, 2.3)), 0.5)); if (hw < 1) continue; R(g, t > 0.62 ? C[2] : t > 0.25 ? C[1] : C[0], 48 - hw, y + b, hw * 2, 1); R(g, C[4], 48 - hw, y + b, 2, 1); R(g, C[0], 48 + hw - 2, y + b, 2, 1); if (t > 0.5 && t < 0.86) R(g, C[3], 48 - hw + 4, y + b, Math.round(hw * 0.55), 1); }
+    R(g, "#e6dcff", 34, top + 1 + b, 20, 1); R(g, C[4], 30, top + 3 + b, 8, 1);
+    // plamki dusz i unosząca się z nich energia
+    const SP = [[24, 44, 4, 3, -1], [35, 33, 3.5, 2.5, -0.6], [48, 27, 3.5, 2.5, 0], [61, 32, 3.5, 2.5, 0.6], [72, 43, 4, 3, 1], [41, 44, 3, 2.2, -0.2], [57, 43, 3.5, 2.6, 0.3], [49, 37, 2.5, 2, 0]];
+    SP.forEach(([x, y, rx, ry, o], k) => {
+      const yy = y + b - (k < 5 && p ? 1 : 0), L = (k < 5 ? 14 + (k * 5) % 9 : 7) + p * 7, ph = a + k * 1.7;
+      for (let i = 0; i < L; i++) { const q = i / L, wx = x + o * i * 0.55 + Math.sin(i * 0.38 + ph) * q * 2.6, wy = yy - ry - i, ww = Math.max(1, Math.round(4.8 * Math.sin(Math.PI * Math.min(1, q * 1.15 + 0.08)) * (1 - q * 0.35))); R(g, "#5fc9b8", wx - ww / 2, wy, ww, 1); if (ww > 1) R(g, "#bff8ea", wx - ww / 2 + 1, wy, Math.max(1, ww - 2), 1); if (q < 0.5) R(g, "#ffffff", wx, wy, 1, 1); }
+      if (k < 5 && (k + Math.round(a)) % 2 === 0) blob(g, "#bff8ea", x + o * L * 0.55 + Math.sin(L * 0.38 + ph) * 2.6, yy - ry - L - 4, 1.6, 2);
+      blob(g, "#07040f", x, yy, rx + 0.8, ry + 0.6); blob(g, "#37a89f", x, yy, rx - 0.6, ry - 0.6); blob(g, "#7fe6cf", x, yy, rx - 2, ry - 1.4); R(g, "#e9fff8", x, yy, 1, 1);
+    });
   }
 };
 const bossCache = {};
@@ -112,7 +120,7 @@ const BOSS = {
   "Szronogrom":    { w: 54, h: 42, sp: 0.6,  light: "170,235,255", moves: ["spikes", "ram", "shards"] },
   "Nićmora":       { w: 46, h: 40, sp: 1.35, light: "220,130,255", moves: ["webs", "ceiling", "brood"] },
   "Topielnik":     { w: 28, h: 48, sp: 0.9,  light: "120,255,230", moves: ["orbs", "dive", "tide"], fly: true },
-  "Błyskomór":     { w: 34, h: 54, sp: 0.95, light: "195,155,255", moves: ["spores", "myc", "bounce"] },
+  "Błyskomór":     { w: 50, h: 60, sp: 0.9,  light: "170,240,230", moves: ["spores", "myc", "bounce"] },
   "Popiołomir":    { w: 30, h: 58, sp: 1.0,  light: "255,140,70",  moves: ["ring", "axe", "blasts"] },
   "Wszebór Pusty": { w: 26, h: 60, sp: 1.1,  light: "190,130,255", moves: ["combo", "swords", "blink", "void"] }
 };
@@ -150,7 +158,7 @@ const BOSS_MOVES = {
   axe(b, t, P) { if (t < 30) { b.pose = 1; face(b, P); if (Math.abs(P.x - P.c) > 46) b.x += b.dir * 1.6; return; } b.pose = 0; if (t === 30) { hazard(P.c + b.dir * 36, 66, 46, 1, 12, "slash"); hazards[hazards.length - 1].dir = b.dir; shots.push({ kind: "crescent", col: "#ff9a5c", x: P.c + b.dir * 30, y: 206, vx: b.dir * 4.3, vy: 0, g: 0, r: 8, life: 70 }); } if (b.rage && t === 52) { b.k = 1; hazard(P.c + b.dir * 60, 26, 56, 18, 20, "lava"); } return t > 94; },
   blasts(b, t, P) { b.pose = t < 64 ? 1 : 0; if (t % 17 === 12 && t < (b.rage ? 98 : 64)) hazard(clamp(P.x + P.v * 10, A0(), A1()), 34, 54, 32, 18, "lava"); return t > 130; },
   // --- Błyskomór ---
-  spores(b, t, P) { b.pose = t < 68 ? 1 : 0; if (t % 15 === 14 && t < (b.rage ? 80 : 52)) { face(b, P); const k = (t / 15 | 0) - 1; shots.push({ kind: "void", x: P.c + b.dir * 20, y: b.y + 12, vx: b.dir * 1.5, vy: -1.4 + k * 0.45, home: 0.036, g: 0, r: 4, life: 190 }); spawnParticles(P.c + b.dir * 20, b.y + 12, "#dfd4ff", 8, 2, { glow: 1, g: 0 }); play("orb"); } return t > 118; },
+  spores(b, t, P) { b.pose = t < 68 ? 1 : 0; if (t % 15 === 14 && t < (b.rage ? 80 : 52)) { face(b, P); const k = (t / 15 | 0) - 1; shots.push({ kind: "void", x: P.c + b.dir * 14, y: b.y + 4, vx: b.dir * 1.5, vy: -1.4 + k * 0.45, home: 0.036, g: 0, r: 4, life: 190 }); spawnParticles(P.c + b.dir * 14, b.y + 4, "#bff8ea", 8, 2, { glow: 1, g: 0 }); play("orb"); } return t > 118; },
   myc(b, t, P) { b.pose = t < 62 ? 1 : 0; if (t % 16 === 12 && t < (b.rage ? 96 : 64)) hazard(clamp(P.x + P.v * 11, A0(), A1()), 24, 48, 26, 24, "myc"); return t > 122; },
   bounce(b, t, P) { if (t < 24) { b.pose = 1; face(b, P); return; } if (t === 24) { b.vy = -6.0; b.vx = clamp((P.x - P.c) / 44, -3.5, 3.5); play("spring"); } if (t > 26 && b.ground) { b.vx = 0; b.pose = 0; if (!b.k) { b.k = 1; quake(b, 2.6, 52); for (const k of [-1.8, -0.7, 0.7, 1.8]) shots.push({ kind: "void", x: P.c, y: b.y + 20, vx: k, vy: -3.5 - Math.abs(k) * 0.2, g: 0.13, r: 4, life: 130 }); if (b.rage) { b.k = 2; setTimeoutTicks(b, 16, () => { if (!b.dead) { b.vy = -5.4; b.vx = clamp((player.x + 6 - (b.x + b.w / 2)) / 40, -3.4, 3.4); b.k = 3; play("spring"); } }); } } else if (b.k === 3) { b.k = 4; quake(b, 3.1, 54); } return t > (b.rage ? 142 : 104); } },
   // --- Wszebór Pusty ---
@@ -185,7 +193,7 @@ function bossStep(b, atk, dmg, struck, enchant) {     // zwraca true, gdy gracz 
   if (!fly) { b.vy += 0.24; b.y += b.vy; if (b.y >= gy) { b.y = gy; b.vy = 0; b.ground = true; } else b.ground = false; }
   const solid = b.alpha > 0.6;
   if (solid && struck(b)(b)) { b.x = clamp(b.x + player.facing * knock(b.h * b.w / 190), A0(), A1() - b.w); b.hp -= dmg * (b.stun > 0 ? 1.5 : 1); b.flash = 10; addShake(4); hitStop = 4; enchant(b); play("hit"); if (player.pogoMode && atk) pogoBounce(-5.5); spawnParticles(P.c, b.y + b.h * 0.4, getAttackColor(), 18, 3.2, { glow: 1 }); }
-  if (b.hp <= 0) { b.dead = true; shots = []; hazards = []; enemies.filter(e => e.brood).forEach(e => e.hp = 0); addShake(9); hitStop = 12; play("bossDie"); spawnParticles(P.c, b.y + b.h / 2, "#ffd24a", 60, 4.6, { glow: 1 }); spawnParticles(P.c, b.y + b.h / 2, TH.glow, 40, 3.2, { glow: 1, g: -0.02 }); for (let k = 0; k < 14; k++) coinsList.push({ x: P.c, y: b.y + 14, vx: (Math.random() - 0.5) * 4.5, vy: -3 - Math.random() * 2, collected: false }); for (let k = 0; k < 4; k++) soulOrbs.push({ x: P.c + k * 8 - 12, y: b.y + 10 }); return false; }
+  if (b.hp <= 0) { b.dead = true; shots = []; hazards = []; enemies.filter(e => e.brood).forEach(e => e.hp = 0); addShake(9); hitStop = 12; play("bossDie"); spawnParticles(P.c, b.y + b.h / 2, "#ffd24a", 60, 4.6, { glow: 1 }); spawnParticles(P.c, b.y + b.h / 2, TH.glow, 40, 3.2, { glow: 1, g: -0.02 }); for (let k = 0; k < 14; k++) coinsList.push({ x: P.c, y: b.y + 14, vx: (Math.random() - 0.5) * 4.5, vy: -3 - Math.random() * 2, collected: false }); for (let k = 0; k < 4; k++) soulOrbs.push({ x: P.c + k * 8 - 12, y: b.y + 10 }); dropBossSword(b, P.c); return false; }
   return solid && b.stun === 0 && player.dashTimer === 0 && rectHit(player, { x: b.x + b.w * 0.18, y: b.y + 8, w: b.w * 0.64, h: b.h - 8 }) && damagePlayer(1, 2, P.c);
 }
 function drawBoss(b) {
@@ -195,5 +203,6 @@ function drawBoss(b) {
   const sh = b.pose && b.stun === 0 ? (time % 4 < 2 ? 1 : 0) : 0; ctx.save(); ctx.translate(Math.round(cx) + sh, Math.round(b.y + b.h + 2)); ctx.scale(b.dir, b.thread && b.st === "ceiling" && b.t < 114 ? -1 : 1); if (b.thread && b.t < 114) ctx.translate(0, b.h); ctx.drawImage((b.flash > 6 ? S.w : S.f)[fr], -48, -94); ctx.restore(); ctx.globalAlpha = 1;
   if (b.stun > 0) for (let k = 0; k < 3; k++) { const a = time * 0.12 + k * 2.1; R(ctx, "#ffe27a", cx + Math.cos(a) * 16 - 1, b.y - 6 + Math.sin(a) * 4, 3, 3); }
   if (b.rage && time % 3 === 0) particles.push({ x: b.x + Math.random() * b.w, y: b.y + Math.random() * b.h, vx: 0, vy: -0.9, life: 20, color: "#ff5d6e", size: 1, g: 0, glow: 1 });
+  if (b.name === "Błyskomór" && time % 6 === 0 && b.alpha > 0.5) { const k = time / 6 % 5 | 0, X = [24, 35, 48, 61, 72][k], Y = [44, 33, 27, 32, 43][k]; particles.push({ x: cx + (X - 48) * b.dir, y: b.y + b.h - 86 + Y, vx: (X - 48) * 0.012 * b.dir, vy: -0.55, life: 34, color: k % 2 ? "#bff8ea" : "#7fe6cf", size: 1, g: -0.004, glow: 1 }); }
   light(cx, b.y + b.h * 0.4, 88, B.light, 0.85 * b.alpha); light(cx + b.dir * 14, b.y + 10, 40, "255,240,220", 0.4 * b.alpha);
 }
