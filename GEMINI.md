@@ -10,6 +10,7 @@
 - **Sterowanie dotykiem:** joystick po lewej, przyciski po prawej. Gracz może zmienić stronę (tryb leworęczny) i kolejność przycisków. Przyciski mają być prawie przezroczyste.
 - **Pasek szybkich menu z góry ekranu** (Kuźnia, Skille, Ekwipunek, Wygląd) otwiera się pociągnięciem uchwytu w dół, nie stuknięciem.
 - **Zalane Jaskinie** (`src/flood.js`): 4 odcinki z nurkowaniem i zapasem powietrza, wplecione w kampanię po rozdziałach 2, 7, 11 i 16 (`FLOOD_AT`). Przeprawy zostają po co trzecim rozdziale.
+- **Wygląd bossów** (`src/bossart.js`): klatki rysowane kodem do pamięci, stopy w punkcie (48, 82). Ataki i zachowanie są osobno w `src/boss.js`.
 - **Menu pauzy** zawiera: Wznów, Restart, Ustawienia, Menu główne. Wygląd jest na górnym pasku i w menu głównym.
 - **Publikowane pliki w katalogu głównym** (Netlify): `index.html` to rozdzielacz, który według urządzenia otwiera `mobile.html` (telefon, tablet) albo `pc.html` (komputer). Ręczny wybór zapamiętuje `?v=pc` / `?v=mobile`, a `?v=auto` wraca do wykrywania; w Ustawieniach gry jest przycisk zmiany wersji. Tych plików nie edytuj ręcznie: źródło rozdzielacza to `src/launcher.html`, resztę buduje `build.py`.
 
