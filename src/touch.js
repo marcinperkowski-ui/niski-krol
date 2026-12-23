@@ -35,12 +35,13 @@ function stickMove(x, y) {
 }
 function stickPlace() { const s = document.getElementById("stick"), w = s.offsetWidth / 2; s.style.transform = `translate(${TOUCH.bx - s.offsetLeft - w}px,${TOUCH.by - s.offsetTop - w}px)`; }
 function pressBtn(a) { if (a === "jump") triggerJump(); if (a === "dash") triggerDash(); if (a === "atk" && !interact()) triggerAttack(); }
-function nearBtn(x, y) { let best = null, bd = 1e9; for (const b of document.querySelectorAll(".tb")) { const r = b.getBoundingClientRect(), d = Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) / r.width; if (d < bd) { bd = d; best = b; } } return bd < 1.05 ? best : null; }
+// liczy się odległość od krawędzi narysowanego kółka, więc strefa dotyku ma jego kształt (plus mały zapas na kciuk)
+function nearBtn(x, y, pad = 0.18) { let best = null, bd = 1e9; for (const b of document.querySelectorAll(".tb")) { const r = b.getBoundingClientRect(), d = Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) - b.offsetWidth * (0.5 + pad); if (d < bd) { bd = d; best = b; } } return bd < 0 ? best : null; }
 function touchSetup() {
   const L = document.getElementById("touch"), half = x => (x < window.innerWidth * 0.46) !== !!state.settings.lefty;
   const hold = (e, b) => { const old = TOUCH.btn.get(e.pointerId); if (old === b) return; if (old) old.classList.remove("on"); TOUCH.btn.set(e.pointerId, b); if (b) { b.classList.add("on"); pressBtn(b.dataset.a); } };
   L.addEventListener("pointerdown", e => { e.preventDefault(); audioStart(); if (paused) return; try { L.setPointerCapture(e.pointerId); } catch (x) {} const b = nearBtn(e.clientX, e.clientY); if (b) return hold(e, b); if (half(e.clientX) && TOUCH.id === null) { TOUCH.id = e.pointerId; TOUCH.bx = e.clientX; TOUCH.by = e.clientY; document.getElementById("stick").classList.add("on"); stickPlace(); stickMove(e.clientX, e.clientY); } });
-  L.addEventListener("pointermove", e => { if (e.pointerId === TOUCH.id) stickMove(e.clientX, e.clientY); else if (TOUCH.btn.has(e.pointerId)) { const b = nearBtn(e.clientX, e.clientY); if (b) hold(e, b); } });
+  L.addEventListener("pointermove", e => { if (e.pointerId === TOUCH.id) stickMove(e.clientX, e.clientY); else if (TOUCH.btn.has(e.pointerId)) { const b = nearBtn(e.clientX, e.clientY, 0); if (b) hold(e, b); } });
   const up = e => { if (e.pointerId === TOUCH.id) { TOUCH.id = null; keys.left = keys.right = keys.down = false; const s = document.getElementById("stick"); s.classList.remove("on"); s.style.transform = ""; document.getElementById("knob").style.transform = ""; } const b = TOUCH.btn.get(e.pointerId); if (b) b.classList.remove("on"); TOUCH.btn.delete(e.pointerId); }; ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => L.addEventListener(t, up));
   document.getElementById("tPause").onclick = () => showModal("pauseModal");
   const S = state.settings, cyc = (id, k, n, f) => document.getElementById(id).onclick = () => { S[k] = ((+S[k] || 0) + 1) % n; if (f) f(); touchLook(); saveGame(); }; cyc("optAlpha", "tAlpha", 3); cyc("optSize", "tSize", 3); cyc("optLefty", "lefty", 2); cyc("optQ", "q", 5, () => { QA.tier = 0; });
