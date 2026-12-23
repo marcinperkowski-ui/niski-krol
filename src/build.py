@@ -4,7 +4,7 @@ def rep0(s,a,b):
     assert s.count(a)==1,a; return s.replace(a,b)
 o=open('graPawl.html',encoding='utf-8').read()
 def cut(a,b): i=o.index(a); return o[i:o.index(b,i)]
-js=''.join(open(f,encoding='utf-8').read() for f in ('g1.js','g2.js','level.js','g3.js','foes.js','boss.js','gfx.js','swords.js','g4.js','looks.js','gear.js','editor.js','fast.js','touch.js'))
+js=''.join(open(f,encoding='utf-8').read() for f in ('g1.js','g2.js','level.js','g3.js','foes.js','boss.js','gfx.js','swords.js','g4.js','looks.js','gear.js','flood.js','editor.js','fast.js','touch.js'))
 js=js.replace('@@LEVELS@@',cut('const LEVELS','const state =').strip()).replace('@@STATE@@',cut('const state =','try {').strip())
 for a,(n,t) in {"Strażnik Mchu": ["Mszarnik", "Zarośnięty Stróż"], "Władca Magmy": ["Ignaroth", "Serce Żużlu"], "Rycerz Deszczu": ["Lamentor", "Rycerz Wiecznej Ulewy"], "Kryształowy Goliat": ["Szronogrom", "Kryształowy Kolos"], "Matka Pająków": ["Nićmora", "Matka Tkaczy"], "Widmo Głębin": ["Topielnik", "Szept z Głębin"], "Władca Grzybni": ["Błyskomór", "Władca Gwiezdnej Grzybni"], "Popielny Tyran": ["Popiołomir", "Tyran Zgliszcz"], "Pradawny Król": ["Wszebór Pusty", "Pierwszy Król Podziemi"]}.items(): js=rep0(js,'bossName: "'+a+'"','bossName: "'+n+'", bossTitle: "'+t+'"')
 ui=cut('function updateUI()','populateLevelSelect();\ninitLevel(state.levelIdx);\nfunction loop')

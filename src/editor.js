@@ -45,7 +45,7 @@ function randomize(m) {                              // losowa mapa jako punkt w
 // ---------- GRANIE NA WŁASNEJ MAPIE ----------
 let custom = null, spawners = [], ghostRec = [];
 const customLvl = m => { const b = BOSSES.find(b => b[0] === m.boss); return { name: "Mapa. " + m.name, theme: m.theme, rain: m.rain, length: m.g.length * COL, boss: !!b, bossName: b && b[0], bossTitle: b && b[1], custom: true }; };
-const isCamp = () => !parkour && !custom;
+const isCamp = () => !parkour && !custom && !flood;
 const bakeMemo = new Map();
 function bakeFor(p, kind) {                          // w kreatorze nie pieczemy drugi raz tych samych klocków
   if (!custom) return bakeStone(p, kind); const k = [kind, p.w, p.h, p.y, p.seed, p.joinL, p.joinR, curL().theme].join(); let c = bakeMemo.get(k); if (!c) { if (bakeMemo.size > 400) bakeMemo.clear(); bakeMemo.set(k, c = bakeStone(p, kind)); } return c;
@@ -95,7 +95,7 @@ function drawGhost() {
   if (!custom || paused || custom.from !== null || !custom.map.ghost) return; const g = custom.map.ghost, i = Math.floor(runT / 3) * 3; if (i + 2 >= g.length) return;
   ctx.globalAlpha = 0.4; ctx.save(); ctx.translate(g[i] + 6, g[i + 1] + 24); ctx.scale(g[i + 2], 1); ctx.drawImage(tintKing(), -16, -31 - KT); ctx.restore(); ctx.globalAlpha = 1;
 }
-function playMap(m, from = null) { parkour = null; splats = []; dim = 0; custom = { map: m, from, total: 0, got: 0 }; lvlSeed = m.seed; initLevel(state.levelIdx); showModal(null); }
+function playMap(m, from = null) { parkour = null; flood = null; splats = []; dim = 0; custom = { map: m, from, total: 0, got: 0 }; lvlSeed = m.seed; initLevel(state.levelIdx); showModal(null); }
 function leaveCustom() { if (custom) { custom = null; newRun(state.levelIdx); } }
 function customDone() {
   const m = custom.map, s = runT / 60; play("gate");
@@ -115,7 +115,7 @@ function renderMapWin() {
 
 // ---------- LISTA MAP I KODY ----------
 let mapDel = -1;
-function openMaps() { custom = null; newRun(state.levelIdx); mapDel = -1; showModal("mapsModal"); }
+function openMaps() { custom = null; flood = null; newRun(state.levelIdx); mapDel = -1; showModal("mapsModal"); }
 function packMap(m) { const o = { v: 1, name: m.name, theme: m.theme, rain: m.rain ? 1 : 0, coins: m.coins ? 1 : 0, boss: m.boss, pow: m.pow, seed: m.seed, g: [], p: m.plats.map(p => [p.t, p.x, p.y, p.w]), o: m.obs.map(o => [o.t, o.x, o.y, o.m || ""]) }; for (const h of m.g) { const l = o.g[o.g.length - 1]; if (l && l[0] === h) l[1]++; else o.g.push([h, 1]); } return "NK1-" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
 function unpackMap(s) { try { s = String(s).replace(/\s+/g, ""); if (!s.startsWith("NK1-") || s.length > 60000) return null; const o = JSON.parse(decodeURIComponent(escape(atob(s.slice(4))))), g = []; for (const [h, n] of o.g) for (let i = 0; i < Math.min(n, 260) && g.length < 261; i++) g.push(h); return cleanMap({ ...o, coins: !!o.coins, g, plats: o.p.map(([t, x, y, w]) => ({ t, x, y, w })), obs: o.o.map(([t, x, y, m]) => ({ t, x, y, m })) }); } catch (e) { return null; } }
 function showCode(m) { const b = document.getElementById("codeBox"); b.hidden = false; b.innerHTML = `<h3>Kod mapy „${esc(m.name)}”</h3><textarea id="codeTxt" readonly rows="3"></textarea><button class="stone-btn" id="codeCopy">Kopiuj kod</button>`; const t = document.getElementById("codeTxt"); t.value = packMap(m); document.getElementById("codeCopy").onclick = e => { t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) {} if (!ok && navigator.clipboard) navigator.clipboard.writeText(t.value).catch(() => {}); e.currentTarget.textContent = "Skopiowano!"; }; b.scrollIntoView({ block: "nearest" }); }
@@ -131,7 +131,7 @@ function renderMaps() {
 
 // ---------- EDYTOR ----------
 const ED = { map: null, tool: 0, opt: { bridge: "-1", plat: "slab", mob: "los", obj: "saw" }, undo: [], redo: [], mx: 0, my: 0, over: false, drag: null, dirty: false, warn: false, set: false };
-function openEditor(m) { const keep = custom && custom.map === m ? (paused && custom.edit ? camX : clamp(player.x - W / 2, 0, 99999)) : 0; parkour = null; splats = []; dim = 0; ED.map = m; if (!maps.includes(m)) maps.push(m); ED.undo = []; ED.redo = []; ED.drag = null; custom = { map: m, from: null, edit: true, total: 0, got: 0 }; initLevel(state.levelIdx); camX = clamp(keep, 0, curL().length - W); showModal("editorModal"); }
+function openEditor(m) { const keep = custom && custom.map === m ? (paused && custom.edit ? camX : clamp(player.x - W / 2, 0, 99999)) : 0; parkour = null; flood = null; splats = []; dim = 0; ED.map = m; if (!maps.includes(m)) maps.push(m); ED.undo = []; ED.redo = []; ED.drag = null; custom = { map: m, from: null, edit: true, total: 0, got: 0 }; initLevel(state.levelIdx); camX = clamp(keep, 0, curL().length - W); showModal("editorModal"); }
 function edBuild() { const c = camX; initLevel(state.levelIdx); camX = clamp(c, 0, curL().length - W); fade = 0; titleT = 0; ED.dirty = false; }
 function edChange() { const m = ED.map; if (m.wins || m.best) { m.wins = 0; m.best = 0; m.ghost = null; toast("Mapa się zmieniła: przejścia liczą się od nowa"); } ED.dirty = true; }
 function edSnap() { ED.undo.push(edState()); if (ED.undo.length > 60) ED.undo.shift(); ED.redo = []; }

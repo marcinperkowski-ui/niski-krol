@@ -12,9 +12,9 @@ const maxMasks = () => (state.skills.extraMask ? 7 : 5) + D().mask;
 
 // ---------- LOSOWOŚĆ I PARKOUR ----------
 // Nowe wejście do rozdziału = nowe ziarno. Po śmierci i restarcie układ zostaje ten sam.
-let lvlSeed = 1, parkour = null, springs = [], runT = 0;
-const curL = () => custom ? customLvl(custom.map) : parkour || LEVELS[state.levelIdx];
-function newRun(idx) { lvlSeed = 1 + Math.floor(Math.random() * 99999); parkour = null; custom = null; splats = []; dim = 0; initLevel(idx); }
+let lvlSeed = 1, parkour = null, flood = null, springs = [], runT = 0;
+const curL = () => custom ? customLvl(custom.map) : parkour || flood || LEVELS[state.levelIdx];
+function newRun(idx) { lvlSeed = 1 + Math.floor(Math.random() * 99999); parkour = null; custom = null; flood = null; splats = []; dim = 0; initLevel(idx); }
 function startParkour(idx) {                         // przejście między krainami po co trzecim rozdziale
   const a = LEVELS[idx], b = LEVELS[idx + 1], N = { green: "Mchy", red: "Żar", blue: "Głębiny", void: "Pustka" };
   lvlSeed = 1 + Math.floor(Math.random() * 99999); parkour = { name: "Przeprawa. " + N[a.theme] + " → " + N[b.theme], theme: a.theme, theme2: b.theme, rain: false, length: 2300, boss: false, parkour: true }; splats = []; dim = 0; initLevel(idx);
@@ -99,13 +99,13 @@ function initLevel(idx) {
   platforms = []; movingPlatforms = []; bridges = []; saws = []; enemies = []; barrels = []; chests = []; springs = [];
   coinsList = []; soulOrbs = []; waves = []; particles = []; plants = []; vines = []; props = []; shots = []; hazards = []; loot = []; gearPops = [];
   boss = null; wantGate = false; camX = 0; camLook = 32; titleT = 190; fade = 1; runT = 0;
-  (custom ? genCustom : parkour ? genParkour : genLevel)(r, lvl, idx);
+  (custom ? genCustom : flood ? genFlood : parkour ? genParkour : genLevel)(r, lvl, idx);
   if (isCamp()) props.push({ t: "col", x: gateX - 120, y: GROUND_BASE, seed: idx + 500 }, { t: "col", x: gateX + 62, y: GROUND_BASE, seed: idx + 600 }); props.push({ t: "lamp", x: gateX - 26, y: GROUND_BASE });
   const joins = (a, q) => q !== a && (q.kind === "stone" || (q.kind === "ground" && q.y === a.y)) && q.y === a.y;
   for (const p of platforms) if (p.kind === "ground") { p.joinL = p.x === 0 || platforms.some(q => joins(p, q) && Math.abs(q.x + q.w - p.x) < 5); p.joinR = platforms.some(q => joins(p, q) && Math.abs(q.x - p.x - p.w) < 5); }
   for (const p of platforms.concat(movingPlatforms)) if (p.kind !== "rope") { TH = themeAt(p.startX || p.x); p.img = bakeFor(p, p.kind === "crumble" ? "slab" : p.kind); }
   for (const p of props) if (p.t === "col") { TH = themeAt(p.x); p.c = bakeColumn(p.seed); }
-  for (let x = 20; x < lvl.length; x += 24 + r() * 60) if (!custom || r() < 2) addVine(x, 0, 18 + r() * 46, r() * 9);
+  if (!flood) for (let x = 20; x < lvl.length; x += 24 + r() * 60) if (!custom || r() < 2) addVine(x, 0, 18 + r() * 46, r() * 9);
   if (parkour) for (const a of [plants, vines]) for (const p of a) p.th = themeAt(p.x);
   else if (isCamp()) plants = plants.filter(p => p.t === "blade" || Math.abs(p.x - forgeX - 46) > 62);
   for (const s of springs) plants = plants.filter(p => Math.abs(p.x - s.x) > 13 || Math.abs(p.y - s.y) > 4);

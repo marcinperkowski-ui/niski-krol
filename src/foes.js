@@ -62,7 +62,7 @@ function slimeFrame(i, P) {
 }
 const foeCache = {};
 function foeSprites(type, th) {
-  const key = type + th; if (foeCache[key]) return foeCache[key];
+  if (th === "flooded") th = "blue"; const key = type + th; if (foeCache[key]) return foeCache[key];
   const P = SKIN[th], W = th === "ice" ? P : type === "weaver" ? { green: ["#3a2154", "#633a86", "#a877cf"], red: ["#4a1420", "#8d2a30", "#e0705a"], blue: ["#1d3a5c", "#39699a", "#9ad4f2"], void: ["#19122e", "#3f2e73", "#b89eff"] }[th] : type === "bat" ? { green: ["#26313a", "#4a5f63", "#8fb0a2"], red: ["#3a1a1c", "#6d3230", "#c26a4a"], blue: ["#222c4c", "#465a8c", "#9db4e4"], void: ["#1e1b33", "#463f70", "#c5b8f2"] }[th] : P;
   const f = [0, 1, 2, 3, 4].map(i => type === "weaver" ? weaverFrame2(i, W) : type === "bat" ? batFrame(i, W) : type === "slime" ? slimeFrame(i, W) : goblinFrame(i, type, W));
   return foeCache[key] = { f, w: f.map(white) };

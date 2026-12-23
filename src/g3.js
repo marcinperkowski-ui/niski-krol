@@ -26,7 +26,7 @@ function triggerDash() {
 function triggerAttack() {
   if (paused || player.atkCd > 0) return;
   player.atkTimer = 9; player.atkCd = { quick: 10, heavy: 18 }[swordPerk()] || 14; player.drawn = 48;
-  player.pogoMode = !player.onGround && (keys.down || player.vy > 0.2);      // pogo przy każdym spadaniu
+  player.pogoMode = !player.onGround && !player.swim && (keys.down || player.vy > 0.2);      // pogo przy każdym spadaniu
   if (!player.pogoMode) { player.combo = (player.combo % 3) + 1; player.comboReset = 38; player.vx += player.facing * (player.combo === 3 ? 2.6 : 1.4); } else player.combo = 1;
   play("slash", player.combo);
   const col = getAttackColor();
@@ -92,12 +92,14 @@ function update() {
     if (keys.left) { tv = -rs; player.facing = -1; }
     if (keys.right) { tv = rs; player.facing = 1; }
     if (player.slow > 0) { player.slow--; tv *= 0.5; }
+    if (player.swim) tv *= 0.74;
     if (player.lock > 0) { player.lock--; player.vx *= 0.94; } else player.vx += (tv - player.vx) * 0.35;
   }
   if (player.onGround && Math.abs(player.vx) > 0.5) {
     const old = Math.floor(player.run / 4); player.run = (player.run + Math.abs(player.vx) * 0.13) % 8;
     if (Math.floor(player.run / 4) !== old) { play(player.ground && (player.ground.kind === "rope") ? "plank" : "step"); spawnParticles(player.x + 6, player.y + 23, TH.moss[1], 2, 1.0); }
   }
+  if (flood) swimJump();
   if (player.jumpBuf > 0) {
     const air = player.coyote <= 0;
     if (air && state.skills.wallJump && player.wall) { player.vy = -5; player.vx = -player.wall * 3.6; player.facing = -player.wall; player.lock = 9; player.jumpBuf = 0; player.squashX = 0.8; player.squashY = 1.2; spawnParticles(player.x + 6 + player.wall * 6, player.y + 14, "#8b98a8", 8, 1.8); play("jump"); player.wall = 0; } else
@@ -107,7 +109,7 @@ function update() {
       spawnParticles(player.x + 6, player.y + 23, air ? TH.glow : TH.moss[2], air ? 12 : 7, 1.7, air ? { glow: 1, g: 0 } : {}); play(air ? "jump2" : "jump"); jumpFx(air);
     }
   }
-  if (player.dashTimer === 0) player.vy = Math.min(5.8, player.vy + 0.26);
+  if (player.dashTimer === 0 && !(flood && swimStep())) player.vy = Math.min(5.8, player.vy + 0.26);
 
   const lvl = curL();
   player.x = clamp(player.x + player.vx, 4, lvl.length - 16);
@@ -118,7 +120,8 @@ function update() {
     if (player.x + player.w / 2 < p.x + p.w / 2) { player.x = p.x - player.w; player.wall = 1; } else { player.x = p.x + p.w; player.wall = -1; }
     player.vx = 0; if (state.skills.wallJump && player.vy > 1.1 && player.y + 12 > p.y) { player.vy = 1.1; if (ticks % 5 === 0) spawnParticles(player.x + 6 + player.wall * 6, player.y + 18, "#8b98a8", 1, 0.8); }
   }
-  player.onGround = false; player.ground = null; player.y += player.vy;
+  if (flood) rockX();
+  player.onGround = false; player.ground = null; player.y += player.vy; if (flood) rockY();
   for (const b of bridges) if (b.kind === "rope") b.target = 0;
   for (const p of platforms.concat(movingPlatforms)) {
     if (p.off || player.x + player.w <= p.x + 2 || player.x >= p.x + p.w - 2 || player.vy < 0) continue;
@@ -138,6 +141,7 @@ function update() {
     p.cr++; if (p.cr % 6 === 0 && !p.off) spawnParticles(p.x + Math.random() * p.w, p.y + 12, "#8b98a8", 2, 1); if (p.cr === 36) { p.off = true; play("wood"); spawnParticles(p.x + p.w / 2, p.y + 8, "#8b98a8", 16, 2.4); } if (p.cr > 170) { p.cr = 0; p.off = false; } }
   for (const s of springs) { s.s *= 0.88; if (player.vy >= 0 && Math.abs(player.x + 6 - s.x) < (player.vy > 0 ? 15 : 7) && player.y + 24 > s.y - 13 && player.y + 24 < s.y + 4) { player.vy = -7.6; player.onGround = false; player.ground = null; player.coyote = 0; player.jumpsLeft = state.skills.doubleJump ? 1 : 0; player.dashCd = 0; s.s = 1; player.squashX = 0.7; player.squashY = 1.35; play("spring"); spawnParticles(s.x, s.y - 12, TH.glow, 14, 2.4, { glow: 1 }); } }
   if (parkour || custom) runT++;
+  if (flood) floodStep();
   if (player.drawn > 0 && --player.drawn === 0) play("sheath");
   if (player.y > H + 15) { const { safeX, safeY } = player; if (parkour ? (ketchup(0.4, 0), play("hurt"), true) : !damagePlayer(1, 1)) { player.x = safeX; player.y = safeY - 12; player.vy = 0; player.vx = 0; fade = 0.8; } }
 
@@ -205,9 +209,11 @@ function update() {
   if (wantGate && atGate()) {
     wantGate = false; if (custom) { customDone(); return; }
     play("gate");
+    if (flood) { floodDone(); return; }
     if (parkour) {                                   // nagroda za czas
       const s = runT / 60, medal = s < 32 ? 2 : s < 48 ? 1 : 0, n = [8, 15, 25][medal]; state.coins += n; state.levelIdx++; saveGame(); populateLevelSelect(); newRun(state.levelIdx); toast(["Brązowy", "Srebrny", "Złoty"][medal] + " czas " + s.toFixed(1) + " s: +" + n + " monet", ["#d08a52", "#dfe7f2", "#ffd24a"][medal]); return;
     }
+    if (floodIdx(state.levelIdx) >= 0) { state.unlockedLevel = Math.max(state.unlockedLevel, state.levelIdx + 1); saveGame(); populateLevelSelect(); startFlood(floodIdx(state.levelIdx)); return; }
     if (hasParkour(state.levelIdx)) { state.unlockedLevel = Math.max(state.unlockedLevel, state.levelIdx + 1); saveGame(); populateLevelSelect(); startParkour(state.levelIdx); return; }
     if (state.levelIdx + 1 < LEVELS.length) { state.unlockedLevel = Math.max(state.unlockedLevel, state.levelIdx + 1); state.levelIdx++; saveGame(); populateLevelSelect(); newRun(state.levelIdx); }
     else { state.ng = (state.ng || 0) + 1; state.skins = Object.assign({}, state.skins, { pusty: true }); state.levelIdx = 0; saveGame(); populateLevelSelect(); newRun(0); }      // Nowa Gra+: od początku, ale trudniej

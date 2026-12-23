@@ -220,9 +220,9 @@ function flo(x) { const h = (Math.imul(Math.round(x), 2654435761) >>> 0) % 100; 
 const CRYS = {
   red: [["#4a1608", "#c2541a", "#ffb347", "255,150,60"], ["#3d0a16", "#b3203c", "#ff7a8a", "255,80,100"], ["#4a2e06", "#d49a30", "#ffe9a0", "255,210,110"], ["#3a0a30", "#b02a8a", "#ff9ae0", "255,110,210"]],
   blue: [["#0b3040", "#2a9fc4", "#b4f6ff", "120,225,255"], ["#101a52", "#3550c8", "#b0c0ff", "130,150,255"], ["#24104a", "#7a4ad0", "#dcc4ff", "190,150,255"], ["#0a332c", "#25a88a", "#b0ffe0", "120,255,210"]],
-  green: [["#0a3018", "#2fa060", "#b8ffd0", "130,255,170"], ["#0a2c30", "#2a9a9a", "#b0fff4", "120,240,230"], ["#3a2a08", "#c09030", "#ffe9a0", "255,215,120"], ["#2a1040", "#8a4ac0", "#e0c4ff", "200,150,255"]]
+  // Mchy bez kryształów: naturalny klimat (świecące krople mchu zamiast nich)
 };
-const themeKey = t => t === THEMES.red ? "red" : t === THEMES.blue ? "blue" : t === THEMES.void ? "void" : "green";
+const themeKey = t => t === THEMES.red ? "red" : t === THEMES.blue ? "blue" : t === THEMES.void ? "void" : t === THEMES.flooded ? "flooded" : "green";
 function crystals(g, x, y, dir, P, s, r, alpha = 1, glow = true) {    // kępa kryształów: dir -1 rośnie w górę, 1 zwisa ze stropu
   if (glow) { const gl = g.createRadialGradient(x, y + dir * 9 * s, 1, x, y + dir * 9 * s, 24 * s); gl.addColorStop(0, `rgba(${P[3]},${0.26 * alpha})`); gl.addColorStop(1, `rgba(${P[3]},0)`); g.fillStyle = gl; g.fillRect(x - 26 * s, y + dir * 9 * s - 26 * s, 52 * s, 52 * s); }
   const n = 3 + (r() * 3 | 0), sh = [];

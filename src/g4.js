@@ -180,19 +180,20 @@ function draw() {
   if (flash > 0.02) { ctx.fillStyle = `rgba(190,215,255,${flash * 0.3})`; ctx.fillRect(0, 0, W, H); }
   for (let i = 0; i < 4; i++) { const l = getBG(T1).l[i], pr = [0.08, 0.2, 0.38, 0.6][i], o = Math.floor(camX * pr) % BGW; ctx.drawImage(l, -o, 0); if (o > BGW - W) ctx.drawImage(l, BGW - o, 0); l.falls.forEach(f => drawFall(f, o, i)); if (i === 2 && !wipe) { drawRays(); drawFog(false); } }
   if (wipe) { bioWipe(bgPass(lvl.theme2), ex); drawRays(); drawFog(false); }          // całe tło nowej krainy na wierzch, z miękką maską: zero prześwitów
-  drawMist(false);
+  if (!flood) drawMist(false);
 
   ctx.save();
   ctx.translate(-Math.floor(camX) + Math.round((Math.random() - 0.5) * shake), Math.round((Math.random() - 0.5) * shake));
   for (const p of props) if (onScr(p.x, 40)) { if (p.t === "col") ctx.drawImage(p.c, Math.round(p.x - 27), p.y - p.c.height + 5); else { ctx.drawImage(SPR.lamp, Math.round(p.x - 7), p.y - 43); const fl = Math.sin(time * 0.13 + p.x) * 0.06 + Math.sin(time * 0.37 + p.x) * 0.04; light(p.x + 9, p.y - 28, 78, TH.key, 0.85 + fl); } }
   if (fx && quality() < 2) drawAO();
-  for (const p of platforms) if (p.kind === "slab" && p.x < camX + W && p.x + p.w > camX) [8, p.w - 11].forEach(o => drawChain(p.x + o, 0, p.y + 1));
+  for (const p of platforms) if (p.kind === "slab" && !p.ledge && p.x < camX + W && p.x + p.w > camX) [8, p.w - 11].forEach(o => drawChain(p.x + o, 0, p.y + 1));
   for (const s of saws) if (s.hang && onScr(s.x)) drawChain(s.x - 1, 0, s.y - 2);
   if (isCamp()) drawForge(forgeX, GROUND_BASE - 28); drawGate(gateX, GROUND_BASE - 32);
   for (const v of vines) if (onScr(v.x)) drawVine(v); TH = THEMES[themeName()];
-  { const x0 = Math.floor(camX / BGW) * BGW; if (!wipe) { const cl = getBG(T1).ceil; ctx.drawImage(cl, x0, -1); ctx.drawImage(cl, x0 + BGW, -1); }
+  { const x0 = Math.floor(camX / BGW) * BGW; if (flood) {} else if (!wipe) { const cl = getBG(T1).ceil; ctx.drawImage(cl, x0, -1); ctx.drawImage(cl, x0 + BGW, -1); }
     else { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (const [t, inv] of [[lvl.theme, true], [lvl.theme2, false]]) { const g = bioCan(1 + (inv ? 1 : 0), W, 66), cl = getBG(t).ceil, o = x0 - Math.floor(camX); g.clearRect(0, 0, W, 66); g.drawImage(cl, o, -1); g.drawImage(cl, o + BGW, -1); bioMask(g, ex, inv, 66); ctx.drawImage(g.canvas, 0, 0); } ctx.restore(); } }      // strop
   for (const p of plants) if (!p.front && onScr(p.x)) drawPlant(p); TH = THEMES[themeName()];
+  if (flood) drawRoof();
   for (const p of platforms) if (p.img && !p.off && p.x < camX + W + 10 && p.x + p.w > camX - 10) { ctx.drawImage(p.img, Math.round(p.x) - PAD + (p.cr ? (time >> 1) % 2 : 0), p.y - PAD + (p.cr > 20 ? 1 : 0)); if (p.kind === "crumble") { R(ctx, "#05060c", p.x + 10, p.y + 2, 1, 7); R(ctx, "#05060c", p.x + 11, p.y + 6, 4, 1); R(ctx, "#05060c", p.x + 24, p.y + 3, 1, 8); R(ctx, "#05060c", p.x + 20, p.y + 5, 4, 1); } }
   for (const s of springs) if (onScr(s.x)) drawSpring(s);
   for (const b of bridges) if (b.kind === "rope" && b.x < camX + W + 10 && b.x + b.w > camX - 10) drawRope(b);
@@ -207,6 +208,7 @@ function draw() {
   for (const s of saws) if (onScr(s.x)) { if (!s.hang) shadowAt(s.x, s.y + 7, 26); ctx.drawImage(SPR.saw[Math.floor(s.angle) % 3], Math.round(s.x - 15), Math.round(s.y - 15)); light(s.x, s.y - 4, 34, "225,235,255", 0.7); }
   for (const z of hazards) if (onScr(z.x, 60)) drawHazard(z);
   for (const e of enemies) if (onScr(e.x)) drawFoe(e);
+  if (flood) drawFloodLife();
   if (boss && !boss.dead) drawBoss(boss);
   for (const s of shots) if (onScr(s.x, 60)) drawShot(s);
   for (const a of player.afterimages) { ctx.globalAlpha = a.life * 0.055; ctx.save(); ctx.translate(Math.floor(a.x + 6), Math.floor(a.y + 24)); ctx.scale(a.facing, 1); ctx.drawImage(tintKing(), -16, -31 - KT); ctx.restore(); ctx.globalAlpha = 1; }
@@ -218,10 +220,11 @@ function draw() {
   for (const w of waves) { for (let y = -9; y <= 9; y++) { const k = Math.sqrt(1 - y * y / 90) * 8 * Math.sign(w.vx); R(ctx, w.color, w.x + 6 + Math.min(k, k - 5 * Math.sign(w.vx)), w.y + 6 + y, 5, 1); R(ctx, "#fff", w.x + 6 + k, w.y + 6 + y, 2, 1); } light(w.x + 6, w.y + 6, 60, "225,240,255", 0.9); }
   for (const p of plants) if (p.front && onScr(p.x)) drawPlant(p); TH = THEMES[themeName()];
   for (const p of particles) { R(ctx, p.color, p.x, p.y, p.size, p.size); if (p.glow && p.size === 2) light(p.x, p.y, 13, "255,235,200", 0.4); }
+  if (flood) drawWater();
   ctx.restore();
 
-  if (quality() < 1) drawFog(true);
-  if (quality() < 2) drawMist(true);
+  if (quality() < 1 && !flood) drawFog(true);
+  if (quality() < 2 && !flood) drawMist(true);
   for (const m of motes) { const x = ((m.x - camX * m.z * 0.6) % W + W) % W, a = 0.35 + Math.sin(time * 0.04 + m.ph) * 0.3; if (a > 0.1) { ctx.globalAlpha = a; R(ctx, TH.mote, x, m.y, m.z > 1.15 ? 2 : 1, m.z > 1.15 ? 2 : 1); } } ctx.globalAlpha = 1;
   if (state.settings.weather && lvl.rain) for (const d of rainDrops) { ctx.fillStyle = RAINC[d.z * 4 | 0]; const l = 4 + d.z * 5 | 0; ctx.fillRect(d.x | 0, d.y | 0, 1, l); ctx.fillRect((d.x | 0) + 1, (d.y | 0) - l, 1, l); }
   compose(fx);
@@ -269,7 +272,7 @@ function drawHud(lvl) {
     text(MOBILE ? "Atak: Wejdź" : "lub E: Wejdź", x + 8, y + 1, 9, "#eafff5", 1, "center"); }
   if (custom) text((runT / 60).toFixed(1) + " s" + (custom.from === null ? "   " + Math.min(3, custom.map.wins) + "/3" : "   test"), W / 2, 16, 11, "#f5efdc", 1, "center");
   if (toastT > 0) text(toastMsg, W / 2, 46, 11, toastCol, clamp(toastT / 30, 0, 1), "center");
-  if (titleT > 0 && !paused) { const a = clamp(Math.min((190 - titleT) / 30, titleT / 45), 0, 1), n = lvl.name.split(". "); text((state.ng ? "NOWA GRA +" + state.ng + " · " : "") + (custom ? "TWOJA MAPA" : parkour ? "PRZEPRAWA" : "ROZDZIAŁ " + n[0]), W / 2, 78, 10, TH.glow, a, "center"); text(n[1], W / 2, 98, 20, "#f5efdc", a, "center"); view.globalAlpha = a; R(view, "#c98a2b", W / 2 - 60 * a, 106, 120 * a | 0, 1); R(view, "#ffe27a", W / 2 - 2, 105, 4, 3); if (parkour) text("Im szybciej, tym więcej monet. Upadek nie zabiera życia.", W / 2, 124, 9, "#f5efdc", a, "center"); const sk = parkour ? 0 : clamp(1 + Math.floor(diff() / 3), 1, 5); if (!parkour) for (let k = 0; k < 5; k++) { const x = W / 2 - 27 + k * 11, c = k < sk ? "#f3ead2" : "#2b2f3c"; R(view, c, x, 114, 8, 5); R(view, c, x + 1, 113, 6, 1); R(view, c, x + 2, 119, 4, 2); R(view, "#0a0d14", x + 1, 115, 2, 2); R(view, "#0a0d14", x + 5, 115, 2, 2); } view.globalAlpha = 1; }
+  if (titleT > 0 && !paused) { const a = clamp(Math.min((190 - titleT) / 30, titleT / 45), 0, 1), n = lvl.name.split(". "); text((state.ng ? "NOWA GRA +" + state.ng + " · " : "") + (custom ? "TWOJA MAPA" : parkour ? "PRZEPRAWA" : flood ? "ZALANE JASKINIE" : "ROZDZIAŁ " + n[0]), W / 2, 78, 10, TH.glow, a, "center"); text(n[1], W / 2, 98, 20, "#f5efdc", a, "center"); view.globalAlpha = a; R(view, "#c98a2b", W / 2 - 60 * a, 106, 120 * a | 0, 1); R(view, "#ffe27a", W / 2 - 2, 105, 4, 3); if (flood) text(MOBILE ? "Nurkuj gałką w dół, wypływaj skokiem. Pilnuj powietrza." : "Nurkuj klawiszem S, wypływaj skokiem. Pilnuj powietrza.", W / 2, 124, 9, "#f5efdc", a, "center"); if (parkour) text("Im szybciej, tym więcej monet. Upadek nie zabiera życia.", W / 2, 124, 9, "#f5efdc", a, "center"); const sk = parkour || flood ? 0 : clamp(1 + Math.floor(diff() / 3), 1, 5); if (!flood && !parkour) for (let k = 0; k < 5; k++) { const x = W / 2 - 27 + k * 11, c = k < sk ? "#f3ead2" : "#2b2f3c"; R(view, c, x, 114, 8, 5); R(view, c, x + 1, 113, 6, 1); R(view, c, x + 2, 119, 4, 2); R(view, "#0a0d14", x + 1, 115, 2, 2); R(view, "#0a0d14", x + 5, 115, 2, 2); } view.globalAlpha = 1; }
 }
 
 // ---------- 8. INTERFEJS ----------

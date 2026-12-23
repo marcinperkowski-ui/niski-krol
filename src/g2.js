@@ -116,7 +116,7 @@ const PAD = 16;
 function bakeStone(p, kind) {
   const r = rng(p.seed + 3), w = Math.round(p.w), h = kind === "stone" ? H - p.y + 12 : Math.round(p.h), c = mkC(w + PAD * 2, h + PAD * 2), g = c.getContext("2d"), thin = kind === "slab" || kind === "lift";
   g.translate(PAD, PAD); g.fillStyle = TH.lo; g.fillRect(0, 0, w, h);
-  let y = 2;
+  let y = 2; if (flood && !thin) { rockFill(g, w, h, p.x, p.y); y = h; }
   while (y < h) {
     const rh = thin ? h : 8 + Math.floor(r() * 5); let x = -Math.floor(r() * 10);
     while (x < w) {
@@ -208,7 +208,7 @@ function growPlants(x0, x1, y, seed, small) {       // kępy zamiast równego tr
       else if (k < 0.82) plants.push({ ...o, t: "bell", h: 13 + r() * 12 });
       else if (k < 0.93) plants.push({ ...o, t: "fern", h: 10 + r() * 8 });
       else plants.push({ ...o, t: "bush", h: 8 + r() * 4 });
-    } else if (r() < (themeKey(parkour ? themeAt(x) : TH) === "green" ? 0.08 : 0.26)) plants.push({ ...o, t: "crystal", ct: themeKey(parkour ? themeAt(x) : TH), cv: (r() * 8) | 0, front: r() < 0.2 });
+    } else if (CRYS[themeKey(parkour ? themeAt(x) : TH)] && r() < 0.26) plants.push({ ...o, t: "crystal", ct: themeKey(parkour ? themeAt(x) : TH), cv: (r() * 8) | 0, front: r() < 0.2 });
     else if (k < 0.36) plants.push({ ...o, t: "fern", h: 11 + r() * 9 });
     else if (k < 0.6) plants.push({ ...o, t: "bell", h: 13 + r() * 13 });
     else if (k < 0.78) plants.push({ ...o, t: "shroom", h: 4 + r() * 6 });
