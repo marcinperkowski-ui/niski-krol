@@ -252,6 +252,7 @@ function compose(fx) {
   }
   }
   gradeView();
+  if (flood && activeModal !== "startModal") drawDark();
   const low = activeModal === "startModal" ? 0 : player.hp === 1 ? 0.22 + Math.sin(time * 0.06) * 0.08 : 0, hv = Math.max(low, hurtT / 34 * 0.25);
   if (hv > 0) { view.globalAlpha = hv; view.drawImage(redVig, 0, 0); view.globalAlpha = 1; }
   if (fade > 0) { view.fillStyle = `rgba(3,5,8,${fade})`; view.fillRect(0, 0, W, H); }

@@ -2204,6 +2204,7 @@ function compose(fx) {
   }
   }
   gradeView();
+  if (flood && activeModal !== "startModal") drawDark();
   const low = activeModal === "startModal" ? 0 : player.hp === 1 ? 0.22 + Math.sin(time * 0.06) * 0.08 : 0, hv = Math.max(low, hurtT / 34 * 0.25);
   if (hv > 0) { view.globalAlpha = hv; view.drawImage(redVig, 0, 0); view.globalAlpha = 1; }
   if (fade > 0) { view.fillStyle = `rgba(3,5,8,${fade})`; view.fillRect(0, 0, W, H); }
@@ -2440,7 +2441,7 @@ SKIN.flooded = SKIN.blue;
 SONGS.flooded = { bpm: 62, root: 130.81, chords: [[0,3,7],[-2,2,5],[-4,0,3],[-5,-2,2]],
   lead: [12,_,_,_,_,_,19,_, 17,_,_,_,15,_,_,_, 14,_,_,_,_,_,10,_, 12,_,_,_,_,_,_,_, 15,_,_,_,22,_,_,_, 20,_,_,_,19,_,15,_, 17,_,_,_,14,_,_,_, 7,_,_,_,_,_,_,_] };      // powolna, falująca melodia
 
-const FLOOR_Y = 256, AIR_MAX = 480, FLT = { air: AIR_MAX, leap: 0, swim: false, choke: 0 };
+const FLOOR_Y = 256, AIR_MAX = 480, FLT = { air: AIR_MAX, leap: 0, swim: false, choke: 0, dark: 0 };
 let rocks = [], pools = [], urchins = [], fish = [], vents = [], roofImg = [];
 const FLOOD_AT = [1, 6, 10, 15], floodIdx = idx => FLOOD_AT.indexOf(idx);      // po których rozdziałach (przeprawy są po 2, 5, 8, 11, 14)
 function startFlood(i) { lvlSeed = 1 + Math.floor(Math.random() * 99999); parkour = null; custom = null; flood = { i, name: "Zalane Jaskinie. " + FLOODS[i].name, theme: "flooded", rain: false, length: 3000, boss: false }; splats = []; dim = 0; initLevel(state.levelIdx); }
@@ -2493,8 +2494,8 @@ function genFlood(r, lvl) {
   gateX = x + 190; lvl.length = gateX + 110; roof(x, lvl.length + 40, 28, 48);
   platforms.push({ kind: "ground", arena: true, x, y: GROUND_BASE, w: gateX + 170 - x, h: 58, seed: 7 }); growPlants(x + 3, gateX + 160, GROUND_BASE, 9);
   for (const p of pools) if (!p.tun) for (let q = p.x + 10; q < p.x + p.w - 6; q += 16 + r() * 26) addVine(q, roofAt(q) - 2, 8 + r() * 22, r() * 9);
-  roofImg = []; for (let q = 0; q < lvl.length; q += 240) roofImg.push(bakeRoof(q, 240));
-  Object.assign(FLT, { air: AIR_MAX, leap: 0, swim: false, choke: 0 }); player.swim = false;
+  bubs = []; roofImg = []; for (let q = 0; q < lvl.length; q += 240) roofImg.push(bakeRoof(q, 240));
+  Object.assign(FLT, { air: AIR_MAX, leap: 0, swim: false, choke: 0, dark: 0 }); player.swim = false;
 }
 
 // strop i ściany w jednym kawałku: obłe głazy, jasna krawędź, w głębi ciemność
@@ -2537,18 +2538,47 @@ function swimStep() {                                // true: woda zastępuje zw
   if (FLT.leap > 0) FLT.leap--; if (!player.swim || FLT.leap > 0) return false;
   const d = depthAt(player.x + 6, player.y + 9); player.vy += keys.down ? 0.25 : d > 0 ? -Math.min(0.12, d * 0.03) : 0.12; player.vy *= 0.9; return true;
 }
-const bubble = (x, y, n) => { for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 6, vx: (Math.random() - 0.5) * 0.4, vy: -0.4 - Math.random() * 0.5, life: 26 + Math.random() * 26, color: Math.random() < 0.4 ? "#ffffff" : "#a9efe8", size: Math.random() < 0.4 ? 2 : 1, g: -0.008 }); };
+// bąbelki: osobna lista, bo falują, zwalniają pod skałą i pękają na powierzchni
+let bubs = []; const BUB = [];
+function bubSpr(r) {                                 // 0 kropka ... 4 duży bąbel z połyskiem
+  if (BUB[r]) return BUB[r]; const n = [2, 3, 5, 7, 9][r], c = mkC(n, n), g = c.getContext("2d"), m = (n - 1) / 2;
+  if (r === 0) { R(g, "rgba(200,255,250,0.75)", 0, 0, 2, 2); R(g, "#ffffff", 0, 0); }
+  else for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x - m, y - m); if (d > m + 0.35) continue; const edge = d > m - 0.75; g.fillStyle = edge ? (x + y < n - 1 ? "rgba(214,255,252,0.95)" : "rgba(96,204,214,0.85)") : "rgba(140,235,235,0.16)"; g.fillRect(x, y, 1, 1); }
+  if (r > 1) R(g, "#ffffff", Math.floor(m / 2) + (r > 2 ? 1 : 0), Math.floor(m / 2) + (r > 2 ? 1 : 0), r > 3 ? 2 : 1, 1); if (r > 2) R(g, "#ffffff", 2, 3, 1, 1);
+  return BUB[r] = c;
+}
+function bub(x, y, r, vx = 0, vy = -0.3) { if (bubs.length < (MOBILE ? 70 : 110)) bubs.push({ x, y, r, vx, vy, ph: Math.random() * 7, life: 260, pop: 0 }); }
+const bubble = (x, y, n, big = 0) => { for (let i = 0; i < n; i++) bub(x + (Math.random() - 0.5) * 10, y + (Math.random() - 0.5) * 8, Math.min(4, (Math.random() * 3 | 0) + (Math.random() < big ? 2 : 0)), (Math.random() - 0.5) * 0.8, -0.2 - Math.random() * 0.4); };
+function bubStep() {
+  for (let i = bubs.length - 1; i >= 0; i--) {
+    const b = bubs[i]; if (b.pop > 0) { if (--b.pop === 0) bubs.splice(i, 1); continue; }
+    const p = poolAt(b.x); b.vy = Math.max(-0.55 - b.r * 0.17, b.vy - 0.03); b.vx *= 0.95; b.y += b.vy; b.x += b.vx + Math.sin(ticks * 0.09 + b.ph) * (0.14 + b.r * 0.05);
+    if (!p || --b.life <= 0) { bubs.splice(i, 1); continue; } const top = p.y + (p.tun ? 2 : 0) + b.r;
+    if (b.y <= top) { b.y = top; if (p.tun) { b.vy = 0; b.life -= 3; b.vx += b.ph > 3.5 ? 0.02 : -0.02; if (b.life < 8) b.pop = 7; } else { b.pop = 7; if (b.r > 2) spawnParticles(b.x, p.y - 2, "#dffcff", 2, 1, { g: 0.1 }); } }      // pod skałą bąbel się ślizga, na powierzchni pęka
+  }
+}
+function breathe() {                                 // co wydech seria bąbli z ust, między wydechami pojedyncze
+  const f = player.facing, mx = player.x + 6 + f * 5, my = player.y + 10, low = FLT.air < 150, T = low ? 46 : 92, k = ticks % T, sp = Math.abs(player.vx) + Math.abs(player.vy);
+  if (k < 20 && k % 4 === 0) bub(mx + Math.random() * 2 * f, my, k === 8 ? 3 : 1 + (Math.random() * 2 | 0), f * (0.5 + Math.random() * 0.4) + player.vx * 0.3, -0.05);
+  else if (k > 20 && k % 24 === 0) bub(mx, my, Math.random() * 2 | 0, f * 0.2);
+  if (player.dashTimer > 0) { if (ticks % 2 === 0) bub(player.x + 6 - f * 6, player.y + 6 + Math.random() * 16, 1 + (Math.random() * 2.4 | 0), -f * 0.3, 0); }
+  else if (sp > 1.2 && ticks % 9 === 0) bub(player.x + 6 - f * 5, player.y + 14 + Math.random() * 9, Math.random() * 2 | 0, -f * 0.2, 0);      // smuga za płaszczem
+}
+function drawBubs() {
+  for (const b of bubs) if (onScr(b.x)) { const x = Math.round(b.x), y = Math.round(b.y); if (b.pop > 0) { const d = 3 + b.r - (b.pop >> 1); ctx.fillStyle = "rgba(220,255,252,0.8)"; for (const [a, c] of [[-d, 0], [d, 0], [0, -d], [-d + 1, -d + 1], [d - 1, -d + 1]]) ctx.fillRect(x + a, y + c, 1, 1); } else { const s = bubSpr(b.r); ctx.drawImage(s, x - (s.width >> 1), y - (s.height >> 1)); } }
+}
 function splash(x, n) { const p = poolAt(x); if (!p || p.tun) return; for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - 0.5) * 12, y: p.y - 1, vx: (Math.random() - 0.5) * 2.4, vy: -1 - Math.random() * 2, life: 18 + Math.random() * 12, color: Math.random() < 0.5 ? "#dffcff" : "#74d8e0", size: Math.random() < 0.4 ? 2 : 1, g: 0.16 }); p.wave = 1; p.wx = x; play("splash"); }
 function floodStep() {
-  const cx = player.x + 6, was = player.swim; player.swim = depthAt(cx, player.y + 13) > 0;
-  if (player.swim !== was && Math.abs(player.vy) > 1.2 && FLT.leap === 0) splash(cx, 14); if (player.swim) player.coyote = 0;
+  bubStep(); const cx = player.x + 6, was = player.swim; player.swim = depthAt(cx, player.y + 13) > 0;
+  if (player.swim !== was && Math.abs(player.vy) > 1.2 && FLT.leap === 0) { splash(cx, 14); if (player.swim) for (let i = 0; i < 12; i++) bub(cx + (Math.random() - 0.5) * 16, player.y + 12 + Math.random() * 14, Math.random() * 4 | 0, (Math.random() - 0.5) * 1.2, 0.8 + Math.random()); } if (player.swim) player.coyote = 0;
   for (const p of pools) if (p.wave) { p.wave *= 0.965; if (p.wave < 0.03) p.wave = 0; }
   let air = depthAt(cx, player.y + 5) <= 0; const vent = vents.find(v => Math.abs(v.x - cx) < 15 && player.y + 24 > v.top);
-  if (!air && ticks % 26 === 0) bubble(cx + player.facing * 5, player.y + 8, 1 + (FLT.air < 130 ? 2 : 0));
+  if (!air) breathe();
   if (air || vent) { if (FLT.air < 60 && air) play("gasp"); FLT.air = Math.min(AIR_MAX, FLT.air + (air ? 14 : 5)); FLT.choke = 0; }
   else if (FLT.air > 0) { FLT.air--; if (FLT.air < 150 && FLT.air % 45 === 0) play("lowair"); }
-  else if (++FLT.choke % 75 === 1) { bubble(cx, player.y + 8, 12); if (damagePlayer(1, 1)) return; }
-  for (const v of vents) if (ticks % 5 === 0 && onScr(v.x, 40)) bubble(v.x, v.y - 4, 1);
+  else if (++FLT.choke % 75 === 1) { bubble(cx, player.y + 8, 14, 0.5); if (damagePlayer(1, 1)) return; }
+  { const k = clamp(1 - FLT.air / (AIR_MAX / 2), 0, 1); FLT.dark += (k - FLT.dark) * (k > FLT.dark ? 0.05 : 0.07); if (FLT.dark < 0.004) FLT.dark = 0; }      // od trzech bąbli w dół robi się coraz ciemniej
+  for (const v of vents) if (ticks % 6 === 0 && onScr(v.x, 40)) bubble(v.x, v.y - 5, 1, 0.45);
   for (const u of urchins) if (Math.abs(u.x - cx) < 11 && Math.abs(u.y - player.y - 12) < 16 && damagePlayer(1, 1, u.x)) return;
   const reach = getReach(), box = player.atkTimer > 0 ? player.pogoMode ? { x: player.x - 6, y: player.y + 18, w: 24, h: 20 } : { x: player.facing > 0 ? player.x + 8 : player.x + 2 - reach, y: player.y - 3, w: reach + 2, h: 28 } : null;
   for (let i = fish.length - 1; i >= 0; i--) {
@@ -2581,6 +2611,10 @@ function drawFloodLife() {
   for (const u of urchins) if (onScr(u.x)) { for (let k = 0; k < 12; k++) { const a = k * 0.524 + Math.sin(time * 0.03 + u.ph) * 0.08, l = 8 + (k % 2) * 2; line(ctx, "#04070c", u.x, u.y, u.x + Math.cos(a) * l, u.y + Math.sin(a) * l, 2); line(ctx, k % 2 ? "#e06ad0" : "#a03aa8", u.x, u.y, u.x + Math.cos(a) * (l - 1), u.y + Math.sin(a) * (l - 1), 1); } blob(ctx, "#2a0f38", u.x, u.y, 5, 5); blob(ctx, "#6a2a80", u.x - 1, u.y - 1, 3, 3); R(ctx, "#ffc4f4", u.x - 2, u.y - 3, 2, 1); light(u.x, u.y, 28, "235,120,230", 0.6); }
   for (const f of fish) if (onScr(f.x)) drawFish(f);
 }
+function drawDark() {                                // zaćmienie z braku powietrza: krąg widzenia zaciska się wokół króla
+  const k = FLT.dark; if (!k) return; const x = Math.round(player.x + 6 - camX), y = Math.round(player.y + 8), beat = k > 0.6 ? Math.sin(time * 0.13) * 5 * k : 0, r = 34 + (1 - k) * 150 + beat, a = Math.min(0.94, k * 1.15), g = view.createRadialGradient(x, y, r * 0.55, x, y, r + 120 - k * 45);
+  g.addColorStop(0, `rgba(1,5,10,${(k * k * 0.22).toFixed(3)})`); g.addColorStop(0.45, `rgba(1,5,10,${(a * 0.6).toFixed(3)})`); g.addColorStop(1, `rgba(1,5,10,${a.toFixed(3)})`); view.fillStyle = g; view.fillRect(0, 0, W, H);
+}
 function drawWater() {
   if (!FLT.g) { FLT.g = ctx.createLinearGradient(0, 150, 0, H); FLT.g.addColorStop(0, "rgba(24,140,158,0.30)"); FLT.g.addColorStop(0.5, "rgba(10,84,112,0.44)"); FLT.g.addColorStop(1, "rgba(4,34,60,0.62)"); }
   const L = Math.floor(camX) - 6, Q = L + W + 12;
@@ -2594,9 +2628,15 @@ function drawWater() {
     }
     for (let x = p.x + 24; x < p.x + p.w; x += 56) light(x, p.y + 6, 62, "110,235,230", 0.55);
   }
+  drawBubs();
   if (FLT.air < AIR_MAX && !paused) {                // zapas powietrza nad głową
-    const n = Math.ceil(FLT.air / AIR_MAX * 6), low = FLT.air < 150 && time % 20 < 10, y = Math.max(50, Math.round(player.y) - 14);
-    for (let i = 0; i < 6; i++) { const x = Math.round(player.x + 6) - 23 + i * 9; blob(ctx, "#04070c", x, y, 4, 4); blob(ctx, i < n ? low ? "#ff8a7a" : "#8ff0f0" : "#16323a", x, y, 3, 3); if (i < n) R(ctx, "#ffffff", x - 2, y - 2, 2, 1); }
+    const u = FLT.air / AIR_MAX * 6, low = FLT.air < 150, y = Math.max(50, Math.round(player.y) - 18), x0 = Math.round(player.x + 6) - 25;
+    R(ctx, "#04070c", x0 - 8, y - 6, 67, 13); R(ctx, "#04070c", x0 - 7, y - 7, 65, 15); R(ctx, low && time % 24 < 12 ? "#d8503f" : "#3f7f86", x0 - 7, y - 6, 65, 13); R(ctx, "#0a1a22", x0 - 6, y - 5, 63, 11);
+    for (let i = 0; i < 6; i++) {                    // każdy bąbel maleje i pęka, gdy kończy się jego część powietrza
+      const q = clamp(u - i, 0, 1), x = x0 + i * 10, Y = y, s = bubSpr(q > 0.66 ? 4 : q > 0.33 ? 3 : 2);
+      if (q === 0) { R(ctx, "#24434d", x, y, 2, 2); continue; }
+      blob(ctx, low ? "#a83c34" : "#2a8f9e", x + 0.5, Y, s.width >> 1, (s.width >> 1) - 0.5); ctx.drawImage(s, x - (s.width >> 1), Y - (s.height >> 1));
+    }
   }
 }
 
