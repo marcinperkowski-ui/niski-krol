@@ -20,8 +20,14 @@ function startParkour(idx) {                         // przejście między krain
   lvlSeed = 1 + Math.floor(Math.random() * 99999); parkour = { name: "Przeprawa. " + N[a.theme] + " → " + N[b.theme], theme: a.theme, theme2: b.theme, rain: false, length: 2300, boss: false, parkour: true }; splats = []; dim = 0; initLevel(idx);
 }
 const hasParkour = idx => idx % 3 === 2 && idx + 1 < LEVELS.length;
-const themeAt = x => !parkour || parkour.theme === parkour.theme2 ? THEMES[curL().theme] : THEMES[x / parkour.length < 0.5 + Math.sin(x * 0.05) * 0.03 ? parkour.theme : parkour.theme2];
-const biomeMix = () => { if (!parkour || parkour.theme === parkour.theme2) return 0; const t = clamp(((camX + W / 2) / parkour.length - 0.34) / 0.32, 0, 1); return t * t * (3 - 2 * t); };
+// Przejście między krainami to przesuwający się front: na lewo od środka przeprawy stara kraina, na prawo nowa.
+// Tło przenika się miękką granicą (BIO_EDGE), a platformy i rośliny w pasie ±BIO_ZONE mieszają się losowo, coraz gęściej.
+const BIO_ZONE = 220, BIO_EDGE = 150, smooth01 = t => (t = clamp(t, 0, 1), t * t * (3 - 2 * t));
+const bioMid = () => parkour.length * 0.5, bioOn = () => !!parkour && parkour.theme !== parkour.theme2;
+const hash01 = x => { const s = Math.sin(x * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+const themeAt = x => !bioOn() ? THEMES[curL().theme] : THEMES[hash01(Math.round(x)) < smooth01((x - bioMid() + BIO_ZONE) / (2 * BIO_ZONE)) ? parkour.theme2 : parkour.theme];
+const biomeEdge = () => bioOn() ? bioMid() - camX : 1e9;                    // położenie granicy na ekranie
+const biomeMix = () => bioOn() ? smooth01((W / 2 - biomeEdge()) / (W * 0.9) + 0.5) : 0;      // ile ekranu zajmuje już nowa kraina (światło, barwa)
 const themeName = () => parkour && biomeMix() > 0.5 ? parkour.theme2 : curL().theme;
 
 function addSlab(x, y, w, r, o = {}) { const p = { kind: "slab", x, y, w, h: 14, seed: 3 + r() * 9999 | 0, ...o }; platforms.push(p); if (o.kind !== "crumble") growPlants(x + 2, x + w - 2, y, r() * 99, true); for (let vx = x + 6; vx < x + w - 4; vx += 8 + r() * 10) addVine(vx, y + 10, 8 + r() * 20, r() * 9); return p; }

@@ -138,6 +138,34 @@ function drawRays() {
   for (let i = 0; i < 2; i++) { const x = ((i * 390 - camX * 0.55) % 760 + 760) % 760 - 120, a = 0.035 + 0.02 * Math.sin(time * 0.009 + i * 2), w = 24 + (i * 17) % 30, gr = ctx.createLinearGradient(0, 0, 0, 235); gr.addColorStop(0, `rgba(${TH.haze},${a * (state.settings.bright ? 2 : 1.4)})`); gr.addColorStop(1, `rgba(${TH.haze},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + w, 0); ctx.lineTo(x + w * 2 + 70, 235); ctx.lineTo(x + 50, 235); ctx.fill(); }
   ctx.globalCompositeOperation = "source-over";
 }
+// ---------- PRZEJŚCIE KRAIN: tło nowej krainy rysowane obok i wycinane miękką maską ----------
+const bioC = {};
+function bioCan(k, w, h) { let c = bioC[k]; if (!c || c.canvas.width !== w || c.canvas.height !== h) { const cv = mkC(w, h); c = bioC[k] = cv.getContext("2d"); c.imageSmoothingEnabled = false; } return c; }
+function bgPass(t) {                                // niebo i 4 warstwy krainy t na osobnym płótnie
+  const g = bioCan(0, W, H), B = getBG(t); g.globalCompositeOperation = "source-over"; g.drawImage(B.sky, 0, 0);
+  for (let i = 0; i < 4; i++) { const l = B.l[i], o = Math.floor(camX * [0.08, 0.2, 0.38, 0.6][i]) % BGW; g.drawImage(l, -o, 0); if (o > BGW - W) g.drawImage(l, BGW - o, 0); }
+  return g;
+}
+function bioMask(g, ex, inv, h = H) {                // zostawia nową krainę na prawo od granicy ex (inv: starą na lewo); pikselowe schodki co 4 px
+  const gr = g.createLinearGradient(ex - BIO_EDGE, 0, ex + BIO_EDGE, 0); gr.addColorStop(0, inv ? "#000" : "rgba(0,0,0,0)"); gr.addColorStop(1, inv ? "rgba(0,0,0,0)" : "#000");
+  g.globalCompositeOperation = "destination-in"; g.fillStyle = gr; g.fillRect(0, 0, W, h); g.globalCompositeOperation = "source-over";
+}
+function bioWipe(g, ex) { bioMask(g, ex, false); ctx.drawImage(g.canvas, 0, 0); }
+
+// ---------- MGŁA PRZY ZIEMI: dwa pasy pikselowej mgły, z tyłu i przed światem ----------
+const mistC = {};
+function mistStrip(t) {                             // pas mgły w barwie krainy: rysowany w 1/4 rozdzielczości i powiększany bez wygładzania
+  if (mistC[t]) return mistC[t]; const w = BGW / 4, h = 26, s = mkC(w, h), g = s.getContext("2d"), r = rng(t.length * 97 + 5), c = THEMES[t].haze;
+  for (let i = 0; i < 60; i++) { const x = r() * w, y = 10 + r() * 12, rx = 7 + r() * 18, gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, `rgba(${c},${0.26 + r() * 0.16})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; for (const dx of [-w, 0, w]) { g.save(); g.translate(dx, 0); g.fillRect(x - rx, y - rx, rx * 2, rx * 2); g.restore(); } }
+  const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, "rgba(0,0,0,0)"); k.addColorStop(0.45, "#000"); g.globalCompositeOperation = "destination-in"; g.fillStyle = k; g.fillRect(0, 0, w, h);
+  const o = mkC(BGW, h * 4), q = o.getContext("2d"); q.imageSmoothingEnabled = false; q.drawImage(s, 0, 0, BGW, h * 4); return mistC[t] = o;
+}
+function drawMist(front) {
+  if (!state.settings.weather) return; const m = biomeMix(), lvl = curL(), sets = bioOn() ? [[lvl.theme, 1 - m], [lvl.theme2, m]] : [[lvl.theme, 1]];
+  const par = front ? 1.25 : 0.7, drift = time * (front ? 0.35 : 0.18), y = front ? H - 70 : H - 120, a = front ? 0.6 : 1, o = Math.floor((camX * par + drift) % BGW);
+  for (const [t, k] of sets) { if (k < 0.02) continue; const s = mistStrip(t); ctx.globalAlpha = a * k * (0.85 + Math.sin(time * 0.01 + (front ? 2 : 0)) * 0.15); ctx.drawImage(s, -o, y); if (o > BGW - W) ctx.drawImage(s, BGW - o, y); }
+  ctx.globalAlpha = 1;
+}
 function drawFog(near) {
   if (!state.settings.weather) return;
   const s = getFog(themeName()); ctx.imageSmoothingEnabled = true;
@@ -146,10 +174,13 @@ function drawFog(near) {
 }
 
 function draw() {
-  const lvl = curL(), fx = state.settings.fx, mixB = biomeMix(), SETS = mixB <= 0 ? [[lvl.theme, 1]] : mixB >= 1 ? [[lvl.theme2, 1]] : [[lvl.theme, 1], [lvl.theme2, mixB]]; lights = []; TH = THEMES[themeName()];
-  ctx.globalAlpha = 1; for (const [t, a] of SETS) { ctx.globalAlpha = a; ctx.drawImage(getBG(t).sky, 0, 0); } ctx.globalAlpha = 1;
+  const lvl = curL(), fx = state.settings.fx; lights = []; TH = THEMES[themeName()];
+  const ex = bioOn() ? biomeEdge() : 1e9, T1 = ex < -BIO_EDGE ? lvl.theme2 : lvl.theme, wipe = bioOn() && ex > -BIO_EDGE && ex < W + BIO_EDGE;      // wipe: granica krain jest na ekranie
+  ctx.drawImage(getBG(T1).sky, 0, 0);
   if (flash > 0.02) { ctx.fillStyle = `rgba(190,215,255,${flash * 0.3})`; ctx.fillRect(0, 0, W, H); }
-  for (let i = 0; i < 4; i++) { for (const [t, a] of SETS) { const l = getBG(t).l[i]; ctx.globalAlpha = a; const pr = [0.08, 0.2, 0.38, 0.6][i], o = Math.floor(camX * pr) % BGW; ctx.drawImage(l, -o, 0); if (o > BGW - W) ctx.drawImage(l, BGW - o, 0); if (a > 0.5) l.falls.forEach(f => drawFall(f, o, i)); } ctx.globalAlpha = 1; if (i === 2) { drawRays(); drawFog(false); } }
+  for (let i = 0; i < 4; i++) { const l = getBG(T1).l[i], pr = [0.08, 0.2, 0.38, 0.6][i], o = Math.floor(camX * pr) % BGW; ctx.drawImage(l, -o, 0); if (o > BGW - W) ctx.drawImage(l, BGW - o, 0); l.falls.forEach(f => drawFall(f, o, i)); if (i === 2 && !wipe) { drawRays(); drawFog(false); } }
+  if (wipe) { bioWipe(bgPass(lvl.theme2), ex); drawRays(); drawFog(false); }          // całe tło nowej krainy na wierzch, z miękką maską: zero prześwitów
+  drawMist(false);
 
   ctx.save();
   ctx.translate(-Math.floor(camX) + Math.round((Math.random() - 0.5) * shake), Math.round((Math.random() - 0.5) * shake));
@@ -159,7 +190,8 @@ function draw() {
   for (const s of saws) if (s.hang && onScr(s.x)) drawChain(s.x - 1, 0, s.y - 2);
   if (isCamp()) drawForge(forgeX, GROUND_BASE - 28); drawGate(gateX, GROUND_BASE - 32);
   for (const v of vines) if (onScr(v.x)) drawVine(v); TH = THEMES[themeName()];
-  { const x0 = Math.floor(camX / BGW) * BGW; for (const [t, a] of SETS) { const cl = getBG(t).ceil; ctx.globalAlpha = a; ctx.drawImage(cl, x0, -1); ctx.drawImage(cl, x0 + BGW, -1); } ctx.globalAlpha = 1; }      // strop
+  { const x0 = Math.floor(camX / BGW) * BGW; if (!wipe) { const cl = getBG(T1).ceil; ctx.drawImage(cl, x0, -1); ctx.drawImage(cl, x0 + BGW, -1); }
+    else { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (const [t, inv] of [[lvl.theme, true], [lvl.theme2, false]]) { const g = bioCan(1 + (inv ? 1 : 0), W, 66), cl = getBG(t).ceil, o = x0 - Math.floor(camX); g.clearRect(0, 0, W, 66); g.drawImage(cl, o, -1); g.drawImage(cl, o + BGW, -1); bioMask(g, ex, inv, 66); ctx.drawImage(g.canvas, 0, 0); } ctx.restore(); } }      // strop
   for (const p of plants) if (!p.front && onScr(p.x)) drawPlant(p); TH = THEMES[themeName()];
   for (const p of platforms) if (p.img && !p.off && p.x < camX + W + 10 && p.x + p.w > camX - 10) { ctx.drawImage(p.img, Math.round(p.x) - PAD + (p.cr ? (time >> 1) % 2 : 0), p.y - PAD + (p.cr > 20 ? 1 : 0)); if (p.kind === "crumble") { R(ctx, "#05060c", p.x + 10, p.y + 2, 1, 7); R(ctx, "#05060c", p.x + 11, p.y + 6, 4, 1); R(ctx, "#05060c", p.x + 24, p.y + 3, 1, 8); R(ctx, "#05060c", p.x + 20, p.y + 5, 4, 1); } }
   for (const s of springs) if (onScr(s.x)) drawSpring(s);
@@ -189,6 +221,7 @@ function draw() {
   ctx.restore();
 
   if (quality() < 1) drawFog(true);
+  if (quality() < 2) drawMist(true);
   for (const m of motes) { const x = ((m.x - camX * m.z * 0.6) % W + W) % W, a = 0.35 + Math.sin(time * 0.04 + m.ph) * 0.3; if (a > 0.1) { ctx.globalAlpha = a; R(ctx, TH.mote, x, m.y, m.z > 1.15 ? 2 : 1, m.z > 1.15 ? 2 : 1); } } ctx.globalAlpha = 1;
   if (state.settings.weather && lvl.rain) for (const d of rainDrops) { ctx.fillStyle = RAINC[d.z * 4 | 0]; const l = 4 + d.z * 5 | 0; ctx.fillRect(d.x | 0, d.y | 0, 1, l); ctx.fillRect((d.x | 0) + 1, (d.y | 0) - l, 1, l); }
   compose(fx);
